@@ -29,7 +29,11 @@ In diesem Dokument werden im Verlauf des Jahres diverse Materialien und Aufgaben
 
 ## Elektrodynamik
 
-- [Einstig Magnetismus](06_Magnetfelder.md)
+> Orga: 
+> - Termine für die LEGs am 7.12. und 8.12. vergeben
+> - Selbsteinschätzungsbogen vergeben
+
+- [Einstieg Magnetismus](06_Magnetfelder.md)
 
 <!---
 - [Keppler für Woche ab 23.9.24](03_Kepler.slides.md)
