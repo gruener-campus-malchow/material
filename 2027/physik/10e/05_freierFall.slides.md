@@ -16,7 +16,7 @@ Physik · Klasse 10
 4. Ihr messt selbst
 5. Wir vergleichen eure Ergebnisse
 
-Ihr braucht: **Arbeitsblatt** oder **Heft**, Taschenrechner, Stift
+Ihr braucht: **Hefter**, Taschenrechner, Stift, Stoppuhr(Handy)
 
 ---
 
