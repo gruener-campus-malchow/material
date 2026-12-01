@@ -27,6 +27,9 @@ In diesem Dokument werden im Verlauf des Jahres diverse Materialien und Aufgaben
 - [Kondensatoren](05_Kondensatoren.md)
 - [Klausurvorbereitung](05_Kondensatoren_Vorbereitung_LK_Klausur.md)
 
+## Elektrodynamik
+
+- [Einstig Magnetismus](06_Magnetfelder.md)
 
 <!---
 - [Keppler für Woche ab 23.9.24](03_Kepler.slides.md)
