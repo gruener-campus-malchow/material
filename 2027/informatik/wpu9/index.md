@@ -59,6 +59,10 @@ Zur Unterhaltung und zur Prüfung eine Art Lernspiel:
 - [Trainingskonsole 08](Trainingskonsole_JS-08.html) Übungsaufgaben und **Wissen/Lektionen** im Archiv
 - [Trainingskonsole 09](Trainingskonsole_JS-09.html) Weitere Aufgabenformate, Duell-Modus, **Spiel**
 
+## 3D-Modelling mit OpenScad
+
+- [Grundlagen](4_openscad_kapitel1.md)
+
 
 ---
 

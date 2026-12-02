@@ -51,6 +51,9 @@ Von dort ist auch ein interessantes PDF verlinkt: https://classic.csunplugged.or
 
 > Als Anwendung für das Gelernte entwickeln wir einen Roboter, der eine quadaratische Mattenfläche desinfizieren soll.
 
+![DEA des Roboters !large](Explorer.svg)
+
 - [Simulation der Kartenerkennung "ExploreSquare"](./exploreSquare) von Rico
-- ![DEA des Roboters !large](Explorer.svg)
 - [Projektseite](Projektseite_Desinfectionbot.md)
+
+
