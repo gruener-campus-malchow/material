@@ -16,6 +16,7 @@ Kapitel 1 - Grundlagen
 - [OpenScad im Browser - mein Favorit, wenn man Anfänger ist](https://ochafik.com/openscad2/)
     - hat XYZ-Koordinatensysten
     - lädt Vorschau automatisch
+- [Das gleiche Programm im Retro-Design](https://gcm.schule/openScad)
 - [OpenScad für Android](https://www.scorchworks.com/ScorchCAD/scorchcad.html)
 - [OpenScad für iPhone - ungetestet](https://apps.apple.com/de/app/modeler-3d/id1573983008)
 

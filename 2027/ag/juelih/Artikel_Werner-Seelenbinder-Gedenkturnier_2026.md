@@ -1,11 +1,12 @@
 # Werner-Seelenbinder-Gedenkturnier
 
-![!large](./galerier_stolpersteine_2026/opener.jpg)
+![!large](./galerie_werner-seelenbinder-gedenkturnier_2026/opener.jpg)
 
-An unserer Schule waren 25 Vereine aus ganz Nord-Ost-Mitteldeutschland zu besuch, um beim Werner-Seelenbinder-Gedenkturnier die besten Kämpfer und Vereine zu ermitteln. In den verschiedenen Gewichtsklassen der unter 14-Jährigen (über 12 Jahre alt), der unter 17-Jährigen und unter 20-Jährigen, traten ingesamt 159 Kämpfer auf vier Matten an. Alle Turnierdetails sind in der [Ringerdatenbank](https://turniere.ringerdb.de/25863) einsehbar.
+An unserer Schule waren 25 Vereine aus ganz Nord-Ost-Mitteldeutschland zu besuch, um beim [Werner-Seelenbinder-Gedenkturnier](https://gcm.schule/werner-seelenbinder-gedenkturnier) die besten Kämpfer und Vereine zu ermitteln. In den verschiedenen Gewichtsklassen der unter 14-Jährigen (über 12 Jahre alt), der unter 17-Jährigen und unter 20-Jährigen, traten ingesamt 159 Kämpfer auf vier Matten an. Alle Turnierdetails sind in der [Ringerdatenbank](https://turniere.ringerdb.de/25863) einsehbar.
 
-Von unserer Schule und den vielen Sportlern unseres Trainingsstützpunktes wurde das Turnier zusammen mit dem [VVN-VdA](https://vvn-vda.de/) veranstaltet und vom [TUS Hellersdorf](https://tus-hellersdorf.de/ringen-3/) ausgerichtet. Wir legten dabei großen Wert auf ein Gedenken, dass dem Wirken und überlieferten Anliegen Werner Seelenbindes einerseits und den Ansprüchen eines professionellen Sportereignisses andererseits gerecht wird.
+Von unserer Schule und den vielen Sportlern unseres Trainingsstützpunktes wurde das Turnier zusammen mit dem [VVN-VdA](https://vvn-vda.de/) veranstaltet und vom [TUS Hellersdorf](https://tus-hellersdorf.de/ringen-3/) ausgerichtet. Wir legten dabei großen Wert auf ein Gedenken, dass dem Wirken und überlieferten Anliegen [Werner Seelenbindes](https://de.wikipedia.org/wiki/Werner_Seelenbinder) einerseits und den Ansprüchen eines professionellen Sportereignisses andererseits gerecht wird.
 
+Das Turnier bildete den Auftakt unserer Gedenkwoche an die Novemberpogrome von 1938.
 
 <!-- ===== Galerie: Anfang ===== -->
 <div id="md-galerie" class="mdg"></div>
@@ -32,20 +33,17 @@ Von unserer Schule und den vielen Sportlern unseres Trainingsstützpunktes wurde
      thumb = optionales kleineres Vorschaubild (sonst wird src genutzt)
      titel = optionale Bildunterschrift                                  */
   var BILDER = [
-    { src: "galerier_stolpersteine_2026/01b.jpg", titel: "Erstes Bild" },
-    { src: "galerier_stolpersteine_2026/01a.jpg", titel: "Erstes Bild" },
-    { src: "galerier_stolpersteine_2026/01.jpg", titel: "Erstes Bild" },
-    { src: "galerier_stolpersteine_2026/02.jpg", titel: "Erstes Bild" },
-    { src: "galerier_stolpersteine_2026/03.jpg", titel: "Erstes Bild" },
-    { src: "galerier_stolpersteine_2026/04.jpg", titel: "Erstes Bild" },
-    { src: "galerier_stolpersteine_2026/05.jpg", titel: "Erstes Bild" },
-    { src: "galerier_stolpersteine_2026/07.jpg", titel: "Erstes Bild" },
-    { src: "galerier_stolpersteine_2026/08.jpg", titel: "Erstes Bild" },
-    { src: "galerier_stolpersteine_2026/09.jpg", titel: "Erstes Bild" },    
-    { src: "galerier_stolpersteine_2026/10.jpg", titel: "Erstes Bild" },
-    { src: "galerier_stolpersteine_2026/11.jpg", titel: "Erstes Bild" },
-    { src: "galerier_stolpersteine_2026/12b.jpg", titel: "Erstes Bild" },
-    { src: "galerier_stolpersteine_2026/13.jpg", titel: "Erstes Bild" }
+    { src: "galerie_werner-seelenbinder-gedenkturnier_2026/1.jpg", titel: "" },
+    { src: "galerie_werner-seelenbinder-gedenkturnier_2026/2.jpg", titel: "" },
+    { src: "galerie_werner-seelenbinder-gedenkturnier_2026/3.jpg", titel: "" },
+    { src: "galerie_werner-seelenbinder-gedenkturnier_2026/4.jpg", titel: "" },
+    { src: "galerie_werner-seelenbinder-gedenkturnier_2026/5.jpg", titel: "" },
+    { src: "galerie_werner-seelenbinder-gedenkturnier_2026/6.jpg", titel: "" },
+    { src: "galerie_werner-seelenbinder-gedenkturnier_2026/7.jpg", titel: "" },
+    { src: "galerie_werner-seelenbinder-gedenkturnier_2026/8.jpg", titel: "" },
+    { src: "galerie_werner-seelenbinder-gedenkturnier_2026/9.jpg", titel: "" },
+   
+   
   ];
   /* ===================================== */
   var box = document.getElementById("md-galerie");
