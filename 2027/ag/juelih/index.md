@@ -12,6 +12,7 @@
 ## Projekte
 
 * [Portfolio Victor Aronstein](Portfolio_Victor_Aronstein.md)
+* [Webseite zur Erinnerungskultur an unserer Schule](https://gcm.schule/erinnern)
 
 * Lesen gegen das Vergessen
 	* FG1
