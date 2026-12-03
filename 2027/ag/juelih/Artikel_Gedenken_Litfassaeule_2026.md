@@ -32,13 +32,13 @@ Schüler\*innen und Kolleg\*innen des Grünen Campus Malchow und viele andere G�
      thumb = optionales kleineres Vorschaubild (sonst wird src genutzt)
      titel = optionale Bildunterschrift                                  */
   var BILDER = [
-    { src: "galerie_litfasssauele_2026/01.jpg", titel: "Erstes Bild" },
-    { src: "galerie_litfasssauele_2026/02.jpg", titel: "Erstes Bild" },
-    { src: "galerie_litfasssauele_2026/03.jpg", titel: "Erstes Bild" },
-    { src: "galerie_litfasssauele_2026/04.jpg", titel: "Erstes Bild" },
-    { src: "galerie_litfasssauele_2026/05.jpg", titel: "Erstes Bild" },
-    { src: "galerie_litfasssauele_2026/06.jpg", titel: "Erstes Bild" },
-    { src: "galerie_litfasssauele_2026/07.jpg", titel: "Erstes Bild" }
+    { src: "galerie_litfasssauele_2026/01.jpg", titel: "" },
+    { src: "galerie_litfasssauele_2026/02.jpg", titel: "" },
+    { src: "galerie_litfasssauele_2026/03.jpg", titel: "" },
+    { src: "galerie_litfasssauele_2026/04.jpg", titel: "" },
+    { src: "galerie_litfasssauele_2026/05.jpg", titel: "" },
+    { src: "galerie_litfasssauele_2026/06.jpg", titel: "" },
+    { src: "galerie_litfasssauele_2026/07.jpg", titel: "" }
   ];
   /* ===================================== */
   var box = document.getElementById("md-galerie");

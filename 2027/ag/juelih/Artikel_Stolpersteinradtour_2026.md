@@ -36,20 +36,20 @@ Als Abschluss hörten wir noch einen kleinen Vortrag über [Victor Aronstein](ht
      thumb = optionales kleineres Vorschaubild (sonst wird src genutzt)
      titel = optionale Bildunterschrift                                  */
   var BILDER = [
-    { src: "galerier_stolpersteine_2026/01b.jpg", titel: "Erstes Bild" },
-    { src: "galerier_stolpersteine_2026/01a.jpg", titel: "Erstes Bild" },
-    { src: "galerier_stolpersteine_2026/01.jpg", titel: "Erstes Bild" },
-    { src: "galerier_stolpersteine_2026/02.jpg", titel: "Erstes Bild" },
-    { src: "galerier_stolpersteine_2026/03.jpg", titel: "Erstes Bild" },
-    { src: "galerier_stolpersteine_2026/04.jpg", titel: "Erstes Bild" },
-    { src: "galerier_stolpersteine_2026/05.jpg", titel: "Erstes Bild" },
-    { src: "galerier_stolpersteine_2026/07.jpg", titel: "Erstes Bild" },
-    { src: "galerier_stolpersteine_2026/08.jpg", titel: "Erstes Bild" },
-    { src: "galerier_stolpersteine_2026/09.jpg", titel: "Erstes Bild" },    
-    { src: "galerier_stolpersteine_2026/10.jpg", titel: "Erstes Bild" },
-    { src: "galerier_stolpersteine_2026/11.jpg", titel: "Erstes Bild" },
-    { src: "galerier_stolpersteine_2026/12b.jpg", titel: "Erstes Bild" },
-    { src: "galerier_stolpersteine_2026/13.jpg", titel: "Erstes Bild" }
+    { src: "galerier_stolpersteine_2026/01b.jpg", titel: "" },
+    { src: "galerier_stolpersteine_2026/01a.jpg", titel: "" },
+    { src: "galerier_stolpersteine_2026/01.jpg", titel: "" },
+    { src: "galerier_stolpersteine_2026/02.jpg", titel: "" },
+    { src: "galerier_stolpersteine_2026/03.jpg", titel: "" },
+    { src: "galerier_stolpersteine_2026/04.jpg", titel: "" },
+    { src: "galerier_stolpersteine_2026/05.jpg", titel: "" },
+    { src: "galerier_stolpersteine_2026/07.jpg", titel: "" },
+    { src: "galerier_stolpersteine_2026/08.jpg", titel: "" },
+    { src: "galerier_stolpersteine_2026/09.jpg", titel: "" },    
+    { src: "galerier_stolpersteine_2026/10.jpg", titel: "" },
+    { src: "galerier_stolpersteine_2026/11.jpg", titel: "" },
+    { src: "galerier_stolpersteine_2026/12b.jpg", titel: "" },
+    { src: "galerier_stolpersteine_2026/13.jpg", titel: "" }
   ];
   /* ===================================== */
   var box = document.getElementById("md-galerie");
