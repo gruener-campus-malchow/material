@@ -40,6 +40,12 @@ Wir arbeiten mit SQLite und folgendem Werkzeug: https://sqlitebrowser.org/
 
 [Übungen zum Umgang mit Datenbanken](uebung_sqlite.md)
 
+> ### Youth Hacking 4 Freedom
+> 
+> https://fsfe.org/activities/yh4f/
+
+
+
 > ### Tägliche Übung
 >
 > - Zeige, wie man eine Datenbank erstellt
