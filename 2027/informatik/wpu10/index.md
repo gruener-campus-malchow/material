@@ -40,12 +40,6 @@ Wir arbeiten mit SQLite und folgendem Werkzeug: https://sqlitebrowser.org/
 
 [Übungen zum Umgang mit Datenbanken](uebung_sqlite.md)
 
-> ### Youth Hacking 4 Freedom
-> 
-> https://fsfe.org/activities/yh4f/
-
-
-
 > ### Tägliche Übung
 >
 > - Zeige, wie man eine Datenbank erstellt
@@ -54,3 +48,8 @@ Wir arbeiten mit SQLite und folgendem Werkzeug: https://sqlitebrowser.org/
 > - Erkläre, welchen Nutzen die folgenden Bedingungen haben: NN, unique
 > - Zeige, was passiert, wenn man sich nicht an die Constraints hält
 
+---
+
+> ### Youth Hacking 4 Freedom
+> 
+> https://fsfe.org/activities/yh4f/
