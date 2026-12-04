@@ -22,7 +22,7 @@
    | `geburtsjahr` | INTEGER | – |
    | `registriert_am` | TEXT | NN |
 
-3. Wechsle zum Reiter **„Daten durchsuchen“** und lege mindestens 8 Benutzer an.
+3. Wechsle zum Reiter **„Daten durchsuchen“** und lege mindestens 4 Benutzer an.
 4. Speichere deine Arbeit mit **„Änderungen schreiben“**.
 
 ### Teste die Regeln deiner Tabelle
