@@ -18,3 +18,10 @@ Als Quellen sind die Physikbücher geeignet.
 9. Tauschen Sie mit mindestens drei weiteren Personen die Messdaten aus und vergleichen Sie diese. Wenn es Sinn ergibt, bilden Sie einen Mittelwert. Bestimmen Sie die Abweichung von einem professionell gemessenen Wert in Braunschweig (Messwerte vom 20.11.2022 20:43 Uhr Totalintensität: F = 49612,3 nT).
 10. Bestimmen Sie den Ort des Magnetfeldsensors in Ihrem Smartphone mit Hilfe eines kleinen Magneten. Beschreiben Sie Ihr Vorgehen.
 11. Untersuchen Sie das Magnetfeld einer mit Gleichstrom durchflossenen Spule. Bestimmen Sie bei immer gleichem Abstand die Magnetfeldstärke in Abhängigkeit zum Winkel. Gehen Sie in 30°-Schritten vor. Stellen Sie die Feldstärke in Abhängigkeit des Winkels dar. Ziehen Sie aus den Messungen Schlussfolgerungen, die durch die bekannten Magnetfeldliniendbilder schon dargestellt werden.
+
+## AzH
+
+- Arbeiten Sie bitte die Lektion "Magentfelder" auf der [Trainingskonsole](https://gcm.schule/material/trainingskonsole/#felder-lk12) durch.
+- Üben Sie nach Lust und Laune in der Trainingskonsole.
+- Erstellen Sie am Ende eine Zertifikat und senden Sie mir das per Mail.
+- Notieren Sie Verbesserungsvorschläge und Fehler zur Konsole und senden sie mir die ebenfalls per Mail.
