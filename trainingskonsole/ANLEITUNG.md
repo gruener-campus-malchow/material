@@ -6,7 +6,7 @@ Die Trainingskonsole ist ein Lernspiel, das nur aus HTML und JavaScript besteht.
 trainingskonsole/
 ├── index.html                  Startseite (diese Datei öffnen)
 ├── konsole.js                  Logik der Konsole – für neue Inhalte nicht ändern
-├── zertifikat.js              Lernzertifikat (Verlauf der letzten 24 h, Download, Mail)
+├── zertifikat.js              Lernzertifikat (Aktivität der letzten 24 h, PDF, Mail)
 ├── quadranten/
 │   ├── verzeichnis.js          Liste der Quadranten und Sektoren
 │   ├── verzeichnis.php         optional: findet Sektoren auf PHP-Servern automatisch
@@ -114,44 +114,46 @@ Hat eine Sektor-Datei einen Schreibfehler, startet die Konsole trotzdem. Auf der
 
 ## Lernzertifikat
 
-Über den Knopf **Zertifikat** (Briefing und Auswertung) erstellen Schüler*innen ein Zertifikat über alles, was sie in den letzten 24 Stunden im geöffneten Sektor geübt haben. Andere Sektoren werden nur mit ungefährer Zeit erwähnt („… interessiert sich auch für: …“).
+Der Knopf **Zertifikat** am linken Rand zeigt die aktive Zeit der letzten 24 Stunden und öffnet das Zertifikat. Es fasst die gesamte Tätigkeit in der Konsole zusammen, getrennt nach Sektoren: Lesezeit je Lektion, Übungszeit, alle Runden mit Ergebnissen (auch abgebrochene), Ergebnisse nach Themen, Mini-Checks und die Spielzeit im Asteroiden-Scan.
 
-- Gespeichert wird im Browser (localStorage, `tk_verlauf`) je abgeschlossener Runde nur: Sektor, Modus, Zeitpunkte, Anzahl Aufgaben, richtig, Punkte, beste Serie, Ergebnis je Thema. Keine Namen, keine Antworten. Einträge älter als 24 Stunden werden automatisch gelöscht; „Verlauf löschen“ löscht sofort alles. Duell-Runden zählen nicht.
-- Der Name wird nur beim Erstellen abgefragt und nicht gespeichert.
-- Ausgabe: **Herunterladen** (HTML-Datei, mit Prüfcode, der anzeigt, ob die Datei nachträglich bearbeitet wurde), **Als Bild** (PNG), **Drucken / PDF**.
-- **Per Mail versenden:** Wo das System Teilen mit Dateien kann (Tablet, Handy, Windows mit Chrome/Edge), öffnet sich das Teilen-Menü mit dem Zertifikat als Bild. Sonst wird die Datei heruntergeladen und das Mailprogramm mit einer Zusammenfassung geöffnet; die Datei muss dann von Hand angehängt werden (mailto kann keine Anhänge).
+- **Was gemessen wird:** alle 10 Sekunden, in welchem Bereich man gerade ist (Lektion lesen, Lektionsübersicht, Aufgaben/Auswertung, Briefing, Asteroiden-Scan). Gezählt wird nur, wenn die Seite sichtbar ist und in den letzten 3 Minuten eine Eingabe (Maus, Tastatur, Scrollen, Tippen) kam. Startseite und Zertifikatsseite zählen nicht.
+- **Gespeichert** wird nur im Browser (localStorage): `tk_aktiv` (Zeitabschnitte) und `tk_verlauf` (Ergebnis je Runde). Keine Namen, keine Antworten. Einträge älter als 24 Stunden werden automatisch gelöscht; „Verlauf löschen“ löscht sofort alles. Duell-Runden kommen nicht aufs Zertifikat.
+- Der Name wird nur beim Erstellen abgefragt und nicht gespeichert. Sektoren und Runden lassen sich abwählen (geteilte Rechner).
+- **Quoten** beziehen sich auf bearbeitete Aufgaben; bei abgebrochenen Runden steht z. B. „1 / 1 von 12“.
+- **Abbrechen:** Während einer Runde beendet der Knopf „Abbrechen“ (zweimal klicken) die Runde und zeigt die Auswertung. Wurde noch nichts beantwortet, geht es ohne Eintrag zurück.
+- **Ausgabe nur als PDF** (A4, erzeugt ohne Bibliothek, offline): „PDF herunterladen“ und „Per Mail versenden“. Per Mail öffnet, wo möglich (Tablet, Handy, Windows mit Chrome/Edge), das Teilen-Menü mit dem PDF als Anhang. Sonst wird das PDF heruntergeladen und das Mailprogramm mit einer Zusammenfassung geöffnet; das PDF muss dann von Hand angehängt werden (mailto kann keine Anhänge).
 - Empfänger vorbelegen: in `quadranten/verzeichnis.js` bei `zertifikat: { mail: '' }` eine Adresse eintragen.
 - Das Zertifikat ist selbst erstellt und keine amtliche Bescheinigung.
 
 ### Zertifikate auswerten (für Lehrkräfte)
 
-Jedes heruntergeladene Zertifikat (HTML) und jedes Zertifikat-Bild (PNG) enthält seine Daten zusätzlich maschinenlesbar – nur das, was auch sichtbar auf dem Zertifikat steht. Ein PDF aus dem Druckdialog enthält sie **nicht**; Schüler*innen sollen deshalb die HTML-Datei oder das Bild schicken.
+Jedes PDF enthält die Daten als eingebetteten Dateianhang **`tk-zertifikat.json`** (in PDF-Programmen unter „Anhänge“ sichtbar) – nur das, was auch auf dem Zertifikat steht.
 
-Auswerten: Zertifikate (oder ganze Mails als `.eml`) in einen Ordner legen und
+Auswerten: PDFs (oder ganze Mails als `.eml`) in einen Ordner legen und
 
     python3 werkzeuge/zertifikate-auslesen.py ORDNER
 
-aufrufen. Es entstehen `zertifikate.csv` (eine Zeile je Zertifikat), `runden.csv` und `themen.csv` (Trennzeichen `;`, öffnet sich direkt in Excel/LibreOffice). Doppelt geschickte Zertifikate werden nur einmal gezählt. Bei HTML-Dateien wird der Prüfcode nachgerechnet; nachträglich bearbeitete Dateien werden als „VERÄNDERT“ gemeldet.
+aufrufen (nur Python nötig). Es entstehen `zertifikate.csv`, `sektoren.csv`, `lektionen.csv`, `runden.csv` und `themen.csv` (Trennzeichen `;`, öffnen sich direkt in Excel/LibreOffice). Doppelt geschickte Zertifikate werden nur einmal gezählt. Der Prüfcode wird nachgerechnet; bearbeitete Daten werden als „VERÄNDERT“ gemeldet. Ältere Zertifikate (HTML/PNG, Formatversion 1) werden ebenfalls gelesen.
 
-Wo die Daten liegen:
-
-- HTML: `<script type="application/json" id="tk-zertifikat-daten"> … </script>`
-- PNG: Textblock (`iTXt`) mit dem Schlüsselwort `tk-zertifikat`, Inhalt UTF-8-JSON
-
-Aufbau (Formatversion 1; neue Felder werden nur ergänzt, bei Umbauten steigt `version`):
+Aufbau (Formatversion 2; neue Felder werden nur ergänzt, bei Umbauten steigt `version`):
 
 ```json
 {
- "format": "tk-zertifikat", "version": 1, "konsole": "TK-1.0", "erstellt": "2026-12-07T08:55:15Z",
+ "format": "tk-zertifikat", "version": 2, "konsole": "TK-1.0", "erstellt": "2026-12-07T10:01:08Z",
  "name": "Lena Müller",
- "sektor": {"id": "felder-lk12", "titel": "Felder (LK 12)", "version": "…", "quadrant": "Physik", "stufe": "…"},
- "zeitraum": {"von": "…", "bis": "…"}, "lernzeitMin": 47,
- "summen": {"runden": 3, "aufgaben": 39, "bearbeitet": 39, "richtig": 31, "quoteProzent": 79, "punkte": 4200, "besteSerie": 9, "rang": "Führungsoffizier/in"},
- "themen": [{"id": "fko", "name": "Koordinaten & Felder", "richtig": 4, "aufgaben": 4}],
- "lektionenBestanden": ["Koordinaten & Felder"],
- "runden": [{"start": "…", "modus": "training|einsatz|thema|minicheck", "detail": "", "richtig": 12, "aufgaben": 12, "punkte": 2100, "dauerMin": 9, "abgebrochen": false, "bestanden": true}],
- "interessiertAuchFuer": [{"titel": "JavaScript & Events", "zeit": "ca. 15 min"}]
+ "zeitraum": {"von": "…", "bis": "…"},
+ "aktivMin": {"gesamt": 47, "lesen": 18, "ueben": 25, "spiel": 4},
+ "summen": {"sektoren": 2, "runden": 5, "aufgaben": 51, "bearbeitet": 45, "richtig": 36, "quoteProzent": 80, "punkte": 6200, "besteSerie": 9, "rang": "Führungsoffizier/in"},
+ "sektoren": [{
+   "id": "felder-lk12", "titel": "Felder (LK 12)", "version": "…", "quadrant": "Physik", "stufe": "…",
+   "aktivMin": {"gesamt": 30, "lesen": 18, "ueben": 12},
+   "summen": {"runden": 3, "aufgaben": 27, "bearbeitet": 21, "richtig": 17, "quoteProzent": 81, "punkte": 3100, "besteSerie": 7, "rang": "…"},
+   "lektionen": [{"id": "fko", "titel": "Koordinaten & Felder", "lesenMin": 6, "miniCheck": "bestanden"}],
+   "themen": [{"id": "fko", "name": "Koordinaten & Felder", "richtig": 4, "aufgaben": 4}],
+   "runden": [{"start": "…", "modus": "training|einsatz|thema|minicheck", "detail": "", "richtig": 12, "bearbeitet": 12, "aufgaben": 12, "punkte": 2100, "dauerMin": 9, "abgebrochen": false, "bestanden": null}]
+ }],
+ "pruefcode": "BC3E-2084-1E08"
 }
 ```
 
-Zeiten stehen in UTC (ISO 8601). `bestanden` gibt es nur bei Mini-Checks.
+Zeiten stehen in UTC (ISO 8601), Dauern in ganzen Minuten. `miniCheck` ist `"bestanden"`, `"nicht bestanden"` oder `null`; `bestanden` gibt es nur bei Mini-Checks. Der Prüfcode ist eine Prüfsumme über die übrigen Daten (Schlüssel sortiert, ohne Leerraum, `pruefcode` leer) – kein Fälschungsschutz, aber ein Hinweis auf nachträgliche Änderungen.

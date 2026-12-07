@@ -221,6 +221,7 @@ function renderSide(){
   $('sArchiv').style.display = S && LESSONS.length ? '' : 'none';
   $('sArchiv').classList.toggle('off', busy);
   $('sScan').classList.toggle('off', busy);
+  if($('sZert')) $('sZert').classList.toggle('off', busy);
   $('sScanV').textContent = fmtNum(AST.s.energie);
 }
 
@@ -459,6 +460,25 @@ function finish(ok, given, extra, isTimeout, frac){
   renderDuelBar();
   renderSide();
 }
+/* Runde vorzeitig beenden: erster Klick fragt nach, zweiter bricht ab */
+function abortGame(){
+  if(!G || $('scrEnd').classList.contains('on')) return;
+  const b = $('btnAbort');
+  if(!b.dataset.sure){
+    b.dataset.sure = '1'; b.textContent = 'Wirklich abbrechen?';
+    clearTimeout(b._t); b._t = setTimeout(() => { delete b.dataset.sure; b.textContent = 'Abbrechen'; }, 3000);
+    return;
+  }
+  clearTimeout(b._t); delete b.dataset.sure; b.textContent = 'Abbrechen';
+  clearInterval(G.timer);
+  if(!G.log.length){                       // noch nichts beantwortet: einfach zurück
+    SND.tap(); const o = G.opts; G = null;
+    if(o && (o.lesson || o.from)) openLesson(o.lesson || o.from); else goBriefing();
+    return;
+  }
+  G.abgebrochen = true;
+  endGame();
+}
 function next(){
   if(!G || !G.answered) return;
   SND.tap();
@@ -518,8 +538,8 @@ function endGame(){
     el.textContent = a.score + ' : ' + b.score;
     statsHtml = G.players.map(p => stat(esc(p.name), p.score + ' Punkte') + stat('Beste Serie · ' + esc(p.name), p.best)).join('');
   } else {
-    const aborted = G.mode === 'einsatz' && pl.shields <= 0 && G.log.length < G.qs.length;
-    head = aborted ? 'Schilde ausgefallen – Mission abgebrochen' : 'Mission abgeschlossen';
+    const aborted = G.abgebrochen || (G.mode === 'einsatz' && pl.shields <= 0 && G.log.length < G.qs.length);
+    head = G.abgebrochen ? 'Mission abgebrochen' : aborted ? 'Schilde ausgefallen – Mission abgebrochen' : 'Mission abgeschlossen';
     msg = rk[2];
     $('endRank').textContent = 'Rang · ' + rk[1];
     if(o.lesson){
@@ -531,7 +551,7 @@ function endGame(){
         if(!done.includes(o.lesson)) store(K('done'), done.concat(o.lesson));
         msg = 'Bestanden! Die Lektion ist in der Übersicht als abgeschlossen markiert.';
       } else msg = 'Noch nicht bestanden – mindestens ' + need + ' von ' + G.qs.length + ' müssen richtig sein (und die Schilde dürfen nicht ausfallen). Lies die Lektion noch einmal und versuche es erneut.';
-    } else if(o.cat) head = (aborted ? 'Schilde ausgefallen · ' : '') + 'Themen-Training · ' + CATS[o.cat];
+    } else if(o.cat) head = (G.abgebrochen ? 'Abgebrochen · ' : aborted ? 'Schilde ausgefallen · ' : '') + 'Themen-Training · ' + CATS[o.cat];
     let cur = 0; const step = Math.max(1, Math.round(pl.score / 40));
     const iv = setInterval(() => { cur = Math.min(pl.score, cur + step); el.textContent = cur; if(cur >= pl.score) clearInterval(iv); }, 25);
     statsHtml = stat('Richtig', right + ' / ' + G.qs.length) + stat('Quote', pct + ' %') + stat('Beste Serie', pl.best);
@@ -998,6 +1018,7 @@ document.addEventListener('DOMContentLoaded', () => {
     else { SND.tap(); G = null; goBriefing(); }
   });
   $('btnNext').addEventListener('click', next);
+  $('btnAbort').addEventListener('click', abortGame);
   $('btnConfirm').addEventListener('click', confirmOrder);
   $('btnReset').addEventListener('click', () => { SND.tap(); resetOrder(); });
   $('jFifty').addEventListener('click', useFifty);
