@@ -25,3 +25,7 @@ Als Quellen sind die Physikbücher geeignet.
 - Üben Sie nach Lust und Laune in der Trainingskonsole.
 - Erstellen Sie am Ende eine Zertifikat und senden Sie mir das per Mail.
 - Notieren Sie Verbesserungsvorschläge und Fehler zur Konsole und senden sie mir die ebenfalls per Mail.
+
+---
+
+> Have a lot of fun!
