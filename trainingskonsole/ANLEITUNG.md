@@ -6,6 +6,7 @@ Die Trainingskonsole ist ein Lernspiel, das nur aus HTML und JavaScript besteht.
 trainingskonsole/
 ├── index.html                  Startseite (diese Datei öffnen)
 ├── konsole.js                  Logik der Konsole – für neue Inhalte nicht ändern
+├── zertifikat.js              Lernzertifikat (Verlauf der letzten 24 h, Download, Mail)
 ├── quadranten/
 │   ├── verzeichnis.js          Liste der Quadranten und Sektoren
 │   ├── verzeichnis.php         optional: findet Sektoren auf PHP-Servern automatisch
@@ -17,7 +18,8 @@ trainingskonsole/
 │   └── sektor-vorlage.js       kommentierte Vorlage für neue Sektoren
 └── werkzeuge/
     ├── pruefe-sektor.js        prüft Sektor-Dateien auf Fehler (Node.js)
-    └── browsertest.py          spielt alle Sektoren im Browser durch (Playwright)
+    ├── browsertest.py          spielt alle Sektoren im Browser durch (Playwright)
+    └── zertifikate-auslesen.py liest gesammelte Zertifikate in CSV-Tabellen ein
 ```
 
 ## Starten
@@ -109,3 +111,47 @@ python3 werkzeuge/browsertest.py                 # braucht: pip install playwrig
 Das Prüfwerkzeug findet unter anderem: unbekannte Themen, falsche Antwort-Indizes, doppelte Antworten, Zeilennummern außerhalb des Materials, zu wenige Aufgaben für Mission oder Mini-Check. Bei Informatik-Sektoren rechnet es außerdem Programmausgaben nach.
 
 Hat eine Sektor-Datei einen Schreibfehler, startet die Konsole trotzdem. Auf der Startseite steht dann ein Hinweis, welche Datei betroffen ist.
+
+## Lernzertifikat
+
+Über den Knopf **Zertifikat** (Briefing und Auswertung) erstellen Schüler*innen ein Zertifikat über alles, was sie in den letzten 24 Stunden im geöffneten Sektor geübt haben. Andere Sektoren werden nur mit ungefährer Zeit erwähnt („… interessiert sich auch für: …“).
+
+- Gespeichert wird im Browser (localStorage, `tk_verlauf`) je abgeschlossener Runde nur: Sektor, Modus, Zeitpunkte, Anzahl Aufgaben, richtig, Punkte, beste Serie, Ergebnis je Thema. Keine Namen, keine Antworten. Einträge älter als 24 Stunden werden automatisch gelöscht; „Verlauf löschen“ löscht sofort alles. Duell-Runden zählen nicht.
+- Der Name wird nur beim Erstellen abgefragt und nicht gespeichert.
+- Ausgabe: **Herunterladen** (HTML-Datei, mit Prüfcode, der anzeigt, ob die Datei nachträglich bearbeitet wurde), **Als Bild** (PNG), **Drucken / PDF**.
+- **Per Mail versenden:** Wo das System Teilen mit Dateien kann (Tablet, Handy, Windows mit Chrome/Edge), öffnet sich das Teilen-Menü mit dem Zertifikat als Bild. Sonst wird die Datei heruntergeladen und das Mailprogramm mit einer Zusammenfassung geöffnet; die Datei muss dann von Hand angehängt werden (mailto kann keine Anhänge).
+- Empfänger vorbelegen: in `quadranten/verzeichnis.js` bei `zertifikat: { mail: '' }` eine Adresse eintragen.
+- Das Zertifikat ist selbst erstellt und keine amtliche Bescheinigung.
+
+### Zertifikate auswerten (für Lehrkräfte)
+
+Jedes heruntergeladene Zertifikat (HTML) und jedes Zertifikat-Bild (PNG) enthält seine Daten zusätzlich maschinenlesbar – nur das, was auch sichtbar auf dem Zertifikat steht. Ein PDF aus dem Druckdialog enthält sie **nicht**; Schüler*innen sollen deshalb die HTML-Datei oder das Bild schicken.
+
+Auswerten: Zertifikate (oder ganze Mails als `.eml`) in einen Ordner legen und
+
+    python3 werkzeuge/zertifikate-auslesen.py ORDNER
+
+aufrufen. Es entstehen `zertifikate.csv` (eine Zeile je Zertifikat), `runden.csv` und `themen.csv` (Trennzeichen `;`, öffnet sich direkt in Excel/LibreOffice). Doppelt geschickte Zertifikate werden nur einmal gezählt. Bei HTML-Dateien wird der Prüfcode nachgerechnet; nachträglich bearbeitete Dateien werden als „VERÄNDERT“ gemeldet.
+
+Wo die Daten liegen:
+
+- HTML: `<script type="application/json" id="tk-zertifikat-daten"> … </script>`
+- PNG: Textblock (`iTXt`) mit dem Schlüsselwort `tk-zertifikat`, Inhalt UTF-8-JSON
+
+Aufbau (Formatversion 1; neue Felder werden nur ergänzt, bei Umbauten steigt `version`):
+
+```json
+{
+ "format": "tk-zertifikat", "version": 1, "konsole": "TK-1.0", "erstellt": "2026-12-07T08:55:15Z",
+ "name": "Lena Müller",
+ "sektor": {"id": "felder-lk12", "titel": "Felder (LK 12)", "version": "…", "quadrant": "Physik", "stufe": "…"},
+ "zeitraum": {"von": "…", "bis": "…"}, "lernzeitMin": 47,
+ "summen": {"runden": 3, "aufgaben": 39, "bearbeitet": 39, "richtig": 31, "quoteProzent": 79, "punkte": 4200, "besteSerie": 9, "rang": "Führungsoffizier/in"},
+ "themen": [{"id": "fko", "name": "Koordinaten & Felder", "richtig": 4, "aufgaben": 4}],
+ "lektionenBestanden": ["Koordinaten & Felder"],
+ "runden": [{"start": "…", "modus": "training|einsatz|thema|minicheck", "detail": "", "richtig": 12, "aufgaben": 12, "punkte": 2100, "dauerMin": 9, "abgebrochen": false, "bestanden": true}],
+ "interessiertAuchFuer": [{"titel": "JavaScript & Events", "zeit": "ca. 15 min"}]
+}
+```
+
+Zeiten stehen in UTC (ISO 8601). `bestanden` gibt es nur bei Mini-Checks.

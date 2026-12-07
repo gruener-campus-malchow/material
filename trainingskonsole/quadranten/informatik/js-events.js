@@ -121,6 +121,7 @@ Konsole.sektor({
   version: 'JS-09.5',
   stufe: 'WPU 9',
   beschreibung: 'Grundprinzipien der Programmierung (Befehl, Variable, Verzweigung, Schleife, Funktion), Webtechnologien, Events und EventListener.',
+  lektionenText: 'Kurze Lektionen zu den Webtechnologien und den Grundprinzipien der Programmierung – jeweils mit Beispielen, Merksätzen und typischen Fehlern.',
   speicher: 'js07',          // Speicherschlüssel der bisherigen Fassung: Fortschritt bleibt erhalten
   material: { art: 'code', ausgabe: 'Konsole' },
   puzzleName: 'Code-Puzzle',

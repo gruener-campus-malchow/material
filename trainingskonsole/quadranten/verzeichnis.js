@@ -13,6 +13,8 @@
    Sektor-Dateien in den Quadranten-Ordnern auch ohne Eintrag hier automatisch.
    ===================================================================== */
 Konsole.verzeichnis({
+  // Zertifikat: optionale Adresse, die beim Knopf „Per Mail versenden“ als Empfänger eingetragen wird
+  zertifikat: { mail: '' },
   quadranten: [
     {
       id: 'informatik',
@@ -29,7 +31,8 @@ Konsole.verzeichnis({
       farbe: 'o',
       beschreibung: 'Mechanik, Messen und Experimentieren',
       sektoren: [
-        'physik/bewegung-freier-fall.js'
+        'physik/bewegung-freier-fall.js',
+        'physik/felder-lk12.js'
       ]
     }
   ]

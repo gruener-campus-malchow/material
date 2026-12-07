@@ -20,7 +20,7 @@ let S = null, POOL = [], LESSONS = [], CATS = {}, CATCOL = {}, COMP = {}, COMP_T
    ===================================================================== */
 const Konsole = {
   quadranten: [], sektoren: {}, fehler: [], _letzter: null,
-  verzeichnis(v){ (v.quadranten || []).forEach(q => this.quadrant(q)); },
+  verzeichnis(v){ (v.quadranten || []).forEach(q => this.quadrant(q)); if(v.zertifikat) this.zertifikat = v.zertifikat; },
   quadrant(q){
     let ex = this.quadranten.find(x => x.id === q.id);
     if(!ex){ ex = {id:q.id, name:q.name || q.id.charAt(0).toUpperCase() + q.id.slice(1), farbe:q.farbe, beschreibung:q.beschreibung || '', sektoren:[]}; this.quadranten.push(ex); }
@@ -183,7 +183,7 @@ function startGame(opts){
     players = [newPlayer(a, 1), newPlayer(b, 1)];
     opts = Object.assign({n: 12}, opts);
   } else players = [newPlayer('', 2)];
-  G = { opts, mode: m, qs: pickRound(opts), i: 0, turn: 0, players, log: [], answered: false, timer: null, tLeft: 0, tMax: 0, paused: false, orderSel: [] };
+  G = { opts, mode: m, qs: pickRound(opts), i: 0, turn: 0, players, log: [], answered: false, timer: null, tLeft: 0, tMax: 0, paused: false, orderSel: [], start: Date.now() };
   show('scrQ');
   renderQ();
 }
@@ -570,6 +570,7 @@ function endGame(){
       '<div class="rv' + (l.ok ? '' : ' bad') + '"><div class="h">' + String(n+1).padStart(2,'0') + (l.who ? ' · ' + esc(l.who) : '') + ' · ' + CATS[q.c] + ' · ' + TYPES[q.t] + ' · ' + (l.ok ? 'korrekt +' + l.pts : l.pts ? 'teilweise +' + l.pts : 'fehler') + '</div>' +
       '<p><b>' + esc(q.q) + '</b></p>' + wrongInfo + '<p class="muted">' + esc(q.e) + '</p></div>');
   });
+  if(typeof ZERT !== 'undefined') ZERT.runde(G);   // Runde für das Zertifikat merken (zertifikat.js)
   show('scrEnd');
 }
 function stat(l, v){ return '<div class="stat">' + l + '<b>' + v + '</b></div>'; }
@@ -584,6 +585,9 @@ function openArchiv(){
   SND.tap();
   if(G) clearInterval(G.timer);
   const done = store(K('done')) || [];
+  // Einleitung pro Sektor: eigener Text (lektionenText) oder aus den Themen der Lektionen gebildet
+  const themenL = [...new Set(LESSONS.map(l => (S.themen[catOf(l)] || {}).name).filter(Boolean))];
+  $('archivIntro').textContent = S.lektionenText || ('Kurze Lektionen zum Sektor „' + S.titel + '“' + (themenL.length ? ': ' + themenL.join(', ') : '') + ' – jeweils mit Beispielen, Merksätzen und typischen Fehlern.');
   const wrap = $('archivList'); wrap.innerHTML = '';
   let box = null, grp = null;
   LESSONS.forEach((l, n) => {

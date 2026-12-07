@@ -58,6 +58,18 @@
   .shields i{display:block;width:22px;height:10px;border-radius:5px;background:#000}
   .shields i.lost{background:transparent;border:2px solid #000}
 
+  /* ---------- Zertifikat ---------- */
+  .zform label.zl{display:flex;flex-direction:column;gap:4px;color:var(--l);text-transform:uppercase;letter-spacing:1.5px;font-size:14px;max-width:420px;margin:0 0 14px}
+  .zform input#zName{background:#0d0d18;color:var(--p);border:3px solid var(--l);border-radius:0 18px 18px 0;padding:8px 12px;font:18px "Helvetica Neue",Arial,sans-serif}
+  .zform input#zName:focus{outline:none;border-color:var(--o)}
+  #zBlatt{margin:6px 0 18px}
+  @media print{
+    body.zdruck{background:#fff;padding:0}
+    body.zdruck *{visibility:hidden}
+    body.zdruck #zBlatt,body.zdruck #zBlatt *{visibility:visible}
+    body.zdruck #zBlatt{position:absolute;left:0;top:0;width:100%;margin:0;padding:4mm}
+  }
+
   /* ---------- Hauptbereich ---------- */
   main{padding:18px 6px 18px 18px;min-width:0}
   .screen{display:none;animation:fade .35s ease}
@@ -419,6 +431,7 @@
         <button class="pill l" id="btnArchiv">Lektionen</button>
         <button class="pill t" id="btnGame">Asteroiden-Scan</button>
         <button class="pill b" id="btnHome">Sektor wechseln</button>
+        <button class="pill y" id="btnZertStart">Zertifikat</button>
       </div>
     </section>
 
@@ -455,7 +468,7 @@
     <!-- Lektionen -->
     <section class="screen" id="scrArchiv">
       <h1>Lektionen</h1>
-      <p>Kurze Lektionen zu den Webtechnologien und den Grundprinzipien der Programmierung – jeweils mit Beispielen, Merksätzen und typischen Fehlern.</p>
+      <p id="archivIntro">Kurze Lektionen – jeweils mit Beispielen, Merksätzen und typischen Fehlern.</p>
       <p class="muted" id="archivInfo"></p>
       <div id="archivList"></div>
       <div class="row"><button class="pill b" id="arBack">Zum Briefing</button></div>
@@ -508,9 +521,42 @@
       <div class="row" style="margin-bottom:22px">
         <button class="pill" id="btnAgain">Neue Mission</button>
         <button class="pill l" id="btnMenu">Zum Briefing</button>
+        <button class="pill y" id="btnZert">Zertifikat</button>
       </div>
       <h3>Logbuch der Mission</h3>
       <div class="review" id="endReview"></div>
+    </section>
+
+    <!-- Zertifikat (zertifikat.js) -->
+    <section class="screen" id="scrZert">
+      <p class="kicker">Lernzertifikat</p>
+      <h2 id="zSektor">Sektor</h2>
+      <div class="zform" id="zForm">
+        <p>Das Zertifikat zeigt, was du <b>in den letzten 24 Stunden</b> in diesem Sektor geübt hast: Zeitraum, Lernzeit, Runden, Ergebnisse nach Themen und bestandene Mini-Checks. Andere Sektoren werden nur mit ungefährer Zeit erwähnt. Freie Antworten stehen nicht darauf.</p>
+        <label class="zl">Dein Name (nur für das Zertifikat, wird nicht gespeichert)<input id="zName" maxlength="40" autocomplete="off" placeholder="Vorname Nachname"></label>
+        <h3>Diese Runden kommen auf das Zertifikat</h3>
+        <p class="muted">Geteilter Rechner? Runden, die nicht von dir sind, hier abwählen.</p>
+        <div id="zRunden"></div>
+        <div class="row" style="margin-top:16px">
+          <button class="pill" id="zErstellen" disabled>Zertifikat erstellen</button>
+          <button class="pill l" id="zAbbrechen">Zurück</button>
+        </div>
+      </div>
+      <div id="zAnsicht" style="display:none">
+        <div id="zBlatt"></div>
+        <div class="row">
+          <button class="pill" id="zLaden">Herunterladen</button>
+          <button class="pill y" id="zMail">Per Mail versenden</button>
+          <button class="pill t" id="zBild">Als Bild</button>
+          <button class="pill p" id="zDruck">Drucken / PDF</button>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="pill l" id="zNeu">Ändern</button>
+          <button class="pill b" id="zZurueck">Zurück zur Konsole</button>
+          <button class="pill r" id="zVerlauf">Verlauf löschen</button>
+        </div>
+      </div>
+      <p class="muted" id="zHinweis" aria-live="polite" style="margin-top:14px"></p>
     </section>
   </main>
 
@@ -526,5 +572,6 @@
 </div>
 
 <script src="konsole.js"></script>
+<script src="zertifikat.js"></script>
 </body>
 </html>
