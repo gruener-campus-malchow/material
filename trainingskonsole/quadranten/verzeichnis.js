@@ -1,0 +1,36 @@
+/* =====================================================================
+   VERZEICHNIS DER QUADRANTEN (Fächer) UND SEKTOREN (Inhaltspakete)
+
+   Neuen Sektor hinzufügen:
+     1. Sektor-Datei in den Ordner des Quadranten legen, z. B. quadranten/physik/optik.js
+     2. Den Dateinamen unten bei „sektoren“ eintragen: 'physik/optik.js'
+   Neuen Quadranten hinzufügen: Ordner anlegen und einen Block wie unten ergänzen.
+
+   farbe: o (orange), p (pfirsich), l (lavendel), b (blauviolett), t (hellblau),
+          r (rot), y (gelb), g (grün) – oder eine CSS-Farbe wie '#66cc99'.
+
+   Läuft die Konsole auf einem Webserver mit PHP, findet verzeichnis.php neue
+   Sektor-Dateien in den Quadranten-Ordnern auch ohne Eintrag hier automatisch.
+   ===================================================================== */
+Konsole.verzeichnis({
+  quadranten: [
+    {
+      id: 'informatik',
+      name: 'Informatik',
+      farbe: 'b',
+      beschreibung: 'Programmieren und Webtechnologien',
+      sektoren: [
+        'informatik/js-events.js'
+      ]
+    },
+    {
+      id: 'physik',
+      name: 'Physik',
+      farbe: 'o',
+      beschreibung: 'Mechanik, Messen und Experimentieren',
+      sektoren: [
+        'physik/bewegung-freier-fall.js'
+      ]
+    }
+  ]
+});
