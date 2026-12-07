@@ -21,7 +21,7 @@ Als Quellen sind die Physikbücher geeignet.
 
 ## AzH
 
-- Bis 10. sollten Sie selbständig bearbeiten können. 11. machen wir am Freitag.
+- Bis 10. (oben) sollten Sie selbständig bearbeiten können. 11. machen wir am Freitag.
 - Arbeiten Sie bitte die Lektion "Magentfelder" auf der [Trainingskonsole](https://gcm.schule/material/trainingskonsole/#felder-lk12) durch.
 - Üben Sie nach Lust und Laune in der Trainingskonsole.
 - Erstellen Sie am Ende eine Zertifikat und senden Sie mir das per Mail.
