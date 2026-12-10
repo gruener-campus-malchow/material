@@ -53,3 +53,4 @@ Wir arbeiten mit SQLite und folgendem Werkzeug: https://sqlitebrowser.org/
 > ### Youth Hacking 4 Freedom
 > 
 > https://fsfe.org/activities/yh4f/
+o

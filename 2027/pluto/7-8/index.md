@@ -29,3 +29,7 @@ Pluto 7-8
 https://www.youtube.com/watch?v=RdG09TXvZSk
 
 https://www.youtube.com/watch?v=lc3h_qP1nmE
+
+## Drehplan / Skript
+
+[Download](./Drehplan_Vorlage_Popcorn.odt)
