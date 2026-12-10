@@ -15,7 +15,7 @@ Einstellungsgröße · Perspektive · Kamerabewegung · Szene · Einstellung
 ---
 
 ## Einstellungsgröße
-| Abk. | Einstellungsgröße | Was man sieht | Wirkung |
+| Abk. | Einstellungsg. | Was man sieht | Wirkung |
 |---|---|---|---|
 | **W** | Weit | Landschaft, Gebäude | Überblick, Ort |
 | **T** | Totale | ganzer Raum mit Personen | Orientierung |
@@ -23,7 +23,7 @@ Einstellungsgröße · Perspektive · Kamerabewegung · Szene · Einstellung
 
 ---
 
-| Abk. | Einstellungsgröße | Was man sieht | Wirkung |
+| Abk. | Einstellungsg. | Was man sieht | Wirkung |
 |---|---|---|---|
 | **HN** | Halbnah | Kopf bis Hüfte | Gespräch |
 | **N** | Nah | Kopf bis Brust | Mimik und Gestik |
@@ -46,7 +46,7 @@ Weshalb sollte man **D** verwenden? Weshalb nicht? Was geht alternativ?
 
 ---
 
-| Abk. | Perspektive | Kameraposition | Wirkung |
+| Abk. | Perspektive | Kamera | Wirkung |
 |---|---|---|---|
 | **Fr** | Froschperspektive | von unten nach oben | Person/Objekt wirkt groß, mächtig |
 | **Au** | Augenhöhe / Normalsicht | auf Augenhöhe | neutral, natürlich |
@@ -68,14 +68,14 @@ Weshalb sollte man **Fr** verwenden? Weshalb nicht? Was geht alternativ?
 
 ---
 
-| Abk. | Kamerabewegung | Was passiert | Wirkung |
+| Abk. | Bewegung | Was passiert | Wirkung |
 |---|---|---|---|
 | **St** | Stand (unbewegt) | Kamera steht fest (Stativ) | ruhig; nötig für Stopptricks |
 | **Sw** | Schwenk | Kamera dreht sich auf der Stelle | verfolgt, zeigt Neues |
 
 ---
 
-| Abk. | Kamerabewegung | Was passiert | Wirkung |
+| Abk. | Bewegung | Was passiert | Wirkung |
 |---|---|---|---|
 | **Fa** | Fahrt | Kamera bewegt sich durch den Raum | Mitten-drin-Gefühl |
 | **Zo** | Zoom | Bildausschnitt wird größer/kleiner | lenkt den Blick |
