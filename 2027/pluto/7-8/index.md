@@ -32,4 +32,5 @@ https://www.youtube.com/watch?v=lc3h_qP1nmE
 
 ## Drehplan / Skript
 
-[Download](./Drehplan_Vorlage_Popcorn.odt)
+- [Download](./Drehplan_Vorlage_Popcorn.odt)
+- [Erklärungen](./Präsentation_Filmsprache.slides.md)
