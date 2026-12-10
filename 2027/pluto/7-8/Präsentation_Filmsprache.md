@@ -20,11 +20,6 @@ Einstellungsgröße · Perspektive · Kamerabewegung · Szene · Einstellung
 | **W** | Weit | Landschaft, Gebäude | Überblick, Ort |
 | **T** | Totale | ganzer Raum mit Personen | Orientierung |
 | **HT** | Halbtotale | Personen von Kopf bis Fuß | Handlung, Gruppe |
-
----
-
-| Abk. | Einstellungsg. | Was man sieht | Wirkung |
-|---|---|---|---|
 | **HN** | Halbnah | Kopf bis Hüfte | Gespräch |
 | **N** | Nah | Kopf bis Brust | Mimik und Gestik |
 | **G** | Groß | nur das Gesicht | Gefühle |
@@ -72,11 +67,6 @@ Weshalb sollte man **Fr** verwenden? Weshalb nicht? Was geht alternativ?
 |---|---|---|---|
 | **St** | Stand (unbewegt) | Kamera steht fest (Stativ) | ruhig; nötig für Stopptricks |
 | **Sw** | Schwenk | Kamera dreht sich auf der Stelle | verfolgt, zeigt Neues |
-
----
-
-| Abk. | Bewegung | Was passiert | Wirkung |
-|---|---|---|---|
 | **Fa** | Fahrt | Kamera bewegt sich durch den Raum | Mitten-drin-Gefühl |
 | **Zo** | Zoom | Bildausschnitt wird größer/kleiner | lenkt den Blick |
 | **Hk** | Handkamera | aus der Hand, leicht wackelig | lebendig, dokumentarisch |
