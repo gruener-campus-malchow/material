@@ -82,7 +82,15 @@ Ein Leiter der Länge \\( l = 20\\,\\text{cm} \\) mit \\( I = 3\\,\\text{A} \\) 
 
 1. \\( F = 0{,}25\\,\\text{T} \\cdot 3\\,\\text{A} \\cdot 0{,}2\\,\\text{m} \\cdot \\sin 30^\\circ = 0{,}075\\,\\text{N} = 75\\,\\text{mN} \\)
 1. Die Kraft ist maximal bei \\( 90^\\circ \\) (\\( \\sin 90^\\circ = 1 \\)) und null bei \\( 0^\\circ \\) bzw. \\( 180^\\circ \\) (Leiter parallel zum Feld).
-1. Strom und Feld werden als Vektoren geschrieben. Der Strom zeigt nur in \\( x \\)-Richtung, das Feld nur in \\( y \\)-Richtung:
+1. nächste Seite
+
+</details>
+
+---
+
+#### Lösung 3.
+
+Strom und Feld werden als Vektoren geschrieben. Der Strom zeigt nur in \\( x \\)-Richtung, das Feld nur in \\( y \\)-Richtung:
 
 \\( \\vec{I} = \\begin{pmatrix} I \\\\ 0 \\\\ 0 \\end{pmatrix}, \\quad \\vec{B} = \\begin{pmatrix} 0 \\\\ B \\\\ 0 \\end{pmatrix} \\)
 
@@ -100,9 +108,8 @@ Mit den Werten der Aufgabe: \\( F_z = 0{,}2\\,\\text{m} \\cdot 3\\,\\text{A} \\c
 
 Kontrolle mit der Drei-Finger-Regel der rechten Hand: Der Daumen zeigt in Stromrichtung (\\( x \\)), der Zeigefinger in Feldrichtung (\\( y \\)). Der Mittelfinger zeigt dann in Kraftrichtung (\\( +z \\)).
 
-</details>
-
 ---
+
 
 ### Übung 3: Magnetische Feldstärke
 
