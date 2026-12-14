@@ -98,7 +98,9 @@ Strom und Feld werden als Vektoren geschrieben. Der Strom zeigt nur in \\( x \\)
 
 Das Kreuzprodukt wird komponentenweise berechnet:
 
-\\( \\vec{I} \\times \\vec{B} = \\begin{pmatrix} I_y B_z - I_z B_y \\\\ I_z B_x - I_x B_z \\\\ I_x B_y - I_y B_x \\end{pmatrix} = \\begin{pmatrix} 0 \\cdot 0 - 0 \\cdot B \\\\ 0 \\cdot 0 - I \\cdot 0 \\\\ I \\cdot B - 0 \\cdot 0 \\end{pmatrix} = \\begin{pmatrix} 0 \\\\ 0 \\\\ I \\cdot B \\end{pmatrix} \\)
+\\( \\vec{I} \\times \\vec{B} = \\begin{pmatrix} I_y B_z - I_z B_y \\\\ I_z B_x - I_x B_z \\\\ I_x B_y - I_y B_x \\end{pmatrix} \\)
+
+\\( \\vec{I} \\times \\vec{B} = \\begin{pmatrix} 0 \\cdot 0 - 0 \\cdot B \\\\ 0 \\cdot 0 - I \\cdot 0 \\\\ I \\cdot B - 0 \\cdot 0 \\end{pmatrix} = \\begin{pmatrix} 0 \\\\ 0 \\\\ I \\cdot B \\end{pmatrix} \\)
 
 ---
 
