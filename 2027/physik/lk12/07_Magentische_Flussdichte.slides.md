@@ -114,7 +114,7 @@ Nur die \\( z \\)-Komponente ist ungleich null, und sie ist positiv. Die Kraft w
 
 Mit den Werten der Aufgabe: \\( F_z = 0{,}2\\,\\text{m} \\cdot 3\\,\\text{A} \\cdot 0{,}25\\,\\text{T} = 0{,}15\\,\\text{N} \\). Das ist die Höchstkraft aus b), denn hier stehen \\( \\vec{I} \\) und \\( \\vec{B} \\) senkrecht zueinander (\\( \\sin 90^\\circ = 1 \\)).
 
-Kontrolle mit der Drei-Finger-Regel der rechten Hand: Der Daumen zeigt in Stromrichtung (\\( x \\)), der Zeigefinger in Feldrichtung (\\( y \\)). Der Mittelfinger zeigt dann in Kraftrichtung (\\( +z \\)).
+Kontrolle mit der Drei-Finger-Regel der **rechten Hand**: Der Daumen zeigt in Stromrichtung (\\( x \\)) (technisch), der Zeigefinger in Feldrichtung (\\( y \\)). Der Mittelfinger zeigt dann in Kraftrichtung (\\( +z \\)).
 
 ---
 
