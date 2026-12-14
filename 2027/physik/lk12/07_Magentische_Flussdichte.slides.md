@@ -94,15 +94,21 @@ Strom und Feld werden als Vektoren geschrieben. Der Strom zeigt nur in \\( x \\)
 
 \\( \\vec{I} = \\begin{pmatrix} I \\\\ 0 \\\\ 0 \\end{pmatrix}, \\quad \\vec{B} = \\begin{pmatrix} 0 \\\\ B \\\\ 0 \\end{pmatrix} \\)
 
+---
+
 Das Kreuzprodukt wird komponentenweise berechnet:
 
 \\( \\vec{I} \\times \\vec{B} = \\begin{pmatrix} I_y B_z - I_z B_y \\\\ I_z B_x - I_x B_z \\\\ I_x B_y - I_y B_x \\end{pmatrix} = \\begin{pmatrix} 0 \\cdot 0 - 0 \\cdot B \\\\ 0 \\cdot 0 - I \\cdot 0 \\\\ I \\cdot B - 0 \\cdot 0 \\end{pmatrix} = \\begin{pmatrix} 0 \\\\ 0 \\\\ I \\cdot B \\end{pmatrix} \\)
+
+---
 
 Damit ist die Kraft:
 
 \\( \\vec{F} = l \\cdot \\begin{pmatrix} 0 \\\\ 0 \\\\ I \\cdot B \\end{pmatrix} = \\begin{pmatrix} 0 \\\\ 0 \\\\ l \\cdot I \\cdot B \\end{pmatrix} \\)
 
 Nur die \\( z \\)-Komponente ist ungleich null, und sie ist positiv. Die Kraft wirkt also in \\( +z \\)-Richtung, senkrecht zu Strom und Feld.
+
+---
 
 Mit den Werten der Aufgabe: \\( F_z = 0{,}2\\,\\text{m} \\cdot 3\\,\\text{A} \\cdot 0{,}25\\,\\text{T} = 0{,}15\\,\\text{N} \\). Das ist die Höchstkraft aus b), denn hier stehen \\( \\vec{I} \\) und \\( \\vec{B} \\) senkrecht zueinander (\\( \\sin 90^\\circ = 1 \\)).
 
