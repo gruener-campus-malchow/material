@@ -382,7 +382,8 @@
   .dlg .box.gefahr{border-color:var(--r)}
   .dlg .box.gefahr h2{color:var(--r)}
   #loeschDlg ul{font-family:"Helvetica Neue",Arial,sans-serif;font-stretch:normal;color:#ddd;padding-left:20px}
-  body.ohne-test #lesTest,body.ohne-fehler #btnMelden,body.ohne-fehler .melde,body.ohne-export #optExport{display:none!important}
+  body.ohne-test #lesTest,body.ohne-fehler #btnMelden,body.ohne-fehler .melde,body.ohne-export #optExport,body.ohne-auswertung #optAuswertung{display:none!important}
+  a.pill{display:inline-block;text-decoration:none}
 
   /* ---------- Pakete, Abitur-Schnipsel, Operatoren, Fehler melden, Export (TK-1.1) ---------- */
   body.drop::after{content:"Paketdatei hier ablegen";position:fixed;inset:10px;border:4px dashed var(--t);border-radius:30px;display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--t);background:rgba(0,0,0,.75);z-index:50;pointer-events:none;letter-spacing:2px;text-transform:uppercase}
@@ -669,6 +670,12 @@
         <h3>Export für Moodle</h3>
         <p class="muted sm">Für Lehrkräfte: <b>SCORM</b> (eine Moodle-Aktivität je Sektor, Punkte ins Bewertungsbuch), <b>Moodle-XML</b> (Fragen für die Fragensammlung) oder <b>Paketdatei</b> (.lkq, lässt sich mit „Quadrant laden“ in jede Konsole laden).</p>
         <div class="row"><button class="pill y" id="btnExport" title="SCORM-Paket, Moodle-XML-Fragen oder Paketdatei erzeugen">Für Moodle exportieren …</button></div>
+      </div>
+
+      <div class="osek" id="optAuswertung">
+        <h3>Zertifikate auswerten</h3>
+        <p class="muted sm">Für Lehrkräfte: Gesammelte Zertifikate (PDF, .eml oder .json) per Drag &amp; Drop auswerten – Rücklauf, Kennzahlen, Grafiken, Schülertabelle und CSV-Export. Alles läuft nur im Browser, nichts wird übertragen.</p>
+        <div class="row"><a class="pill t" id="optAuswertungLink" href="auswertung.html" target="_blank" rel="noopener">Auswertungsseite öffnen</a></div>
       </div>
 
       <div class="osek">

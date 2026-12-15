@@ -7,6 +7,7 @@
        (Konsole.vorinstalliert([...]), erzeugt mit werkzeuge/vorinstalliert.js).
        Die Liste und die Pakete (.lkq.js) werden erst geladen, wenn man sie
        braucht, und dann wie „Quadrant laden“ im Browser gespeichert.
+     - Zertifikate auswerten: Link auf auswertung.html (neuer Tab)
      - Export für Moodle (export.js, Dialog #exportDlg)
      - Fehlermeldungen: Empfänger, Name, gesammelte Meldungen herunterladen
      - Knöpfe auf diesem Gerät ein-/ausblenden (Test-PDF, Fehler melden, Export)
@@ -16,7 +17,7 @@
      - Trainingssession löschen: alle Daten der Konsole in diesem Browser
        (localStorage tk_* und alte js07_*, sessionStorage, optional die
        gespeicherten Pakete in IndexedDB) – mit Sicherheitsabfrage.
-   Gespeichert in localStorage tk_optionen = {test, fehler, export} (true/false).
+   Gespeichert in localStorage tk_optionen = {test, fehler, export, auswertung} (true/false).
    ===================================================================== */
 const OPT = {
   KEY: 'tk_optionen',
@@ -29,7 +30,7 @@ const OPT = {
   gesperrt(k){ const a = this.admin(k); return !!(a && a.knopf === false); },
   an(k){ if(this.gesperrt(k)) return false; const o = store(this.KEY) || {}; return o[k] !== false; },
   setzen(k, v){ const o = store(this.KEY) || {}; o[k] = !!v; store(this.KEY, o); this.anwenden(); },
-  anwenden(){ ['test', 'fehler', 'export'].forEach(k => document.body.classList.toggle('ohne-' + k, !this.an(k))); },
+  anwenden(){ ['test', 'fehler', 'export', 'auswertung'].forEach(k => document.body.classList.toggle('ohne-' + k, !this.an(k))); },
 
   /* ---------- Vorinstallierte Pakete ---------- */
   vorinst: null,          // Liste aus pakete/vorinstalliert.js (null = noch nicht gelesen)
@@ -116,7 +117,7 @@ const OPT = {
     $('optFehlerAlle').disabled = !nf;
     $('optFehlerAlle').textContent = nf ? 'Gesammelte Meldungen herunterladen (' + nf + ')' : 'Noch keine Meldungen gesammelt';
     // Knöpfe
-    const namen = { test: 'Knopf „Test erstellen (PDF)“ in den Lektionen', fehler: 'Knopf „Fehler melden“ bei jeder Aufgabe', export: 'Bereich „Export für Moodle“ hier in den Optionen' };
+    const namen = { test: 'Knopf „Test erstellen (PDF)“ in den Lektionen', fehler: 'Knopf „Fehler melden“ bei jeder Aufgabe', export: 'Bereich „Export für Moodle“ hier in den Optionen', auswertung: 'Bereich „Zertifikate auswerten“ hier in den Optionen' };
     $('optKnoepfe').innerHTML = Object.keys(namen).map(k => '<label class="ck"><input type="checkbox" data-opt="' + k + '"' + (this.an(k) ? ' checked' : '') + (this.gesperrt(k) ? ' disabled' : '') + '><span>' + esc(namen[k]) +
       (this.gesperrt(k) ? ' <i class="muted">(in quadranten/verzeichnis.js ausgeschaltet)</i>' : '') + '</span></label>').join('');
     $('optKnoepfe').querySelectorAll('[data-opt]').forEach(c => c.addEventListener('change', () => { this.setzen(c.dataset.opt, c.checked); this.zeichnen(); }));

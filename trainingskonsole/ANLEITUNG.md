@@ -271,6 +271,7 @@ Knopf **Optionen** am linken Rand, direkt unter „Zertifikat“. Die Seite bün
   ]);
   ```
   Nur `datei` ist Pflicht; `id` und `version` zeigen, ob das Paket schon geladen bzw. aktuell ist. Unter file:// kann der Browser keine .lkq-Dateien nachladen, deshalb liegen die Pakete zusätzlich als `.lkq.js` vor. Beides erzeugt `node werkzeuge/vorinstalliert.js pakete/a.lkq pakete/b.lkq …` (neue Liste) bzw. ohne Angaben (bestehende Liste neu aufbauen, z. B. nach einer neuen Paketversion).
+- **Zertifikate auswerten**: Link auf `auswertung.html` (öffnet in neuem Tab), lässt sich unter „Knöpfe auf diesem Gerät“ ausblenden.
 - **Export für Moodle**: SCORM je Sektor, Moodle-XML, Paketdatei (wie bisher, nur nicht mehr auf der Startseite).
 - **Fehlermeldungen**: Empfänger-Adresse und Name voreinstellen, gesammelte Meldungen als JSON herunterladen oder die Liste leeren.
 - **Knöpfe auf diesem Gerät**: Test-PDF-Knopf, Fehler-melden-Knopf und Export-Bereich nur für diesen Browser ausblenden (localStorage `tk_optionen`). Was in `quadranten/verzeichnis.js` mit `knopf:false` abgeschaltet ist, bleibt aus.
