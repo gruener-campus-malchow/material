@@ -7,6 +7,8 @@ trainingskonsole/
 ├── index.html                  Startseite (diese Datei öffnen)
 ├── konsole.js                  Logik der Konsole – für neue Inhalte nicht ändern
 ├── zertifikat.js              Lernzertifikat (Aktivität der letzten 24 h, PDF, Mail)
+├── test.js                    Test als PDF zu einer Lektion (Testbogen + Lösungen, für Lehrkräfte)
+├── auswertung.html             Auswertung gesammelter Zertifikate im Browser (für Lehrkräfte)
 ├── quadranten/
 │   ├── verzeichnis.js          Liste der Quadranten und Sektoren
 │   ├── verzeichnis.php         optional: findet Sektoren auf PHP-Servern automatisch
@@ -112,6 +114,18 @@ Das Prüfwerkzeug findet unter anderem: unbekannte Themen, falsche Antwort-Indiz
 
 Hat eine Sektor-Datei einen Schreibfehler, startet die Konsole trotzdem. Auf der Startseite steht dann ein Hinweis, welche Datei betroffen ist.
 
+## Test als PDF (für Lehrkräfte)
+
+In jeder Lektion erstellt der Knopf **Test erstellen (PDF)** einen Test zum Thema der Lektion.
+
+- **Anzahl** frei wählbar (bis zur Zahl der passenden Aufgaben). Jede Aufgabe zählt **3 BE**. Aufgabenformate lassen sich abwählen, einzelne Aufgaben über „Tauschen“ ersetzen, „Neu auslosen“ zieht neu. Reihenfolge auf dem Blatt: erst kurze Formate (Wahr/falsch, Auswahl), dann längere (Zeilen, Reihenfolge, Fehler finden, Erklären).
+- Überschrift, Bearbeitungszeit und Hinweistext sind änderbar. Optional wird bei Auswahl-, Wahr/falsch- und Zeilen-Aufgaben eine Begründung verlangt (1 BE Antwort + 2 BE Begründung).
+- **Testbogen** (A4, kompakt gesetzt): Kopf mit Feldern für Name, Klasse/Kurs und Datum, je Aufgabe ein BE-Kasten, Schreiblinien je nach Format, am Ende eine Bewertungstabelle (BE je Aufgabe, Gesamt, Note/Notenpunkte, Kürzel Lehrkraft) und eine Zeile für die Unterschrift einer/eines Erziehungsberechtigten. Folgeseiten haben ein Namensfeld.
+- **Lösungen** (zweites PDF): Kurzübersicht aller Antworten für die schnelle Korrektur, dann je Aufgabe die Lösung, die Erklärung aus dem Sektor bzw. die Musterlösung mit Erwartungen und ein Bewertungshinweis zur Aufteilung der 3 BE.
+- Beide PDFs tragen dieselbe **Test-Nr.**; Antwortreihenfolgen werden bei jedem Auslosen neu gemischt.
+- PDF ohne Bibliothek und offline: je Seite ein Graustufenbild mit 300 dpi (verlustfrei), gut zum Drucken und Kopieren.
+- Auf Schülergeräten den Knopf ausblenden: in `quadranten/verzeichnis.js` `test: { knopf: false }` setzen.
+
 ## Lernzertifikat
 
 Der Knopf **Zertifikat** am linken Rand zeigt die aktive Zeit der letzten 24 Stunden und öffnet das Zertifikat. Es fasst die gesamte Tätigkeit in der Konsole zusammen, getrennt nach Sektoren: Lesezeit je Lektion, Übungszeit, alle Runden mit Ergebnissen (auch abgebrochene), Ergebnisse nach Themen, Mini-Checks und die Spielzeit im Asteroiden-Scan.
@@ -126,6 +140,14 @@ Der Knopf **Zertifikat** am linken Rand zeigt die aktive Zeit der letzten 24 Stu
 - Das Zertifikat ist selbst erstellt und keine amtliche Bescheinigung.
 
 ### Zertifikate auswerten (für Lehrkräfte)
+
+**Im Browser:** `auswertung.html` öffnen (Doppelklick oder vom Webserver) und die gesammelten PDFs, gespeicherten Mails (`.eml`) oder einen ganzen Ordner hineinziehen. Oben die **erwartete Zahl** an Zertifikaten eintragen (z. B. Kursgröße), daraus wird die Rücklaufquote. Die Seite zeigt Kennzahlen, Grafiken (Zeit je Schüler/in, Sektoren, Themen-Quoten, Lektionen, Runden, Uhrzeiten, Eingang nach Tag), eine sortierbare Schülertabelle mit Einzelheiten und die Dateiliste mit Prüfstatus. Ein Sektor-Filter grenzt alles auf einen Sektor ein; „CSV“ speichert die Schülertabelle, „Gesamt PNG“ in der Seitenleiste speichert die ganze Auswertung (Kennzahlen, Grafiken, Tabellen, geöffnete Einzelheiten) als ein Bild, der PNG-Knopf an jeder Grafik nur diese Grafik, „Drucken“ ergibt ein PDF.
+
+- **Datenschutz:** Alles wird nur im Browser gelesen. Die Seite hat keine externen Bibliotheken und sperrt per Content-Security-Policy jede Netzwerkverbindung – auch auf einem Webserver wird nichts hochgeladen. Gespeichert wird nur die erwartete Zahl (localStorage). Vorbelegen per Adresse: `auswertung.html?erwartet=24`.
+- Doppelte Dateien zählen einmal. Veränderte Zertifikate (Prüfcode passt nicht) werden markiert und nur auf Wunsch mitgezählt. Schickt jemand mehrere Zertifikate mit überschneidendem Zeitraum (24-h-Fenster), zählt nur das umfangreichste, damit Zeiten nicht doppelt eingehen. Namen werden ohne Groß-/Kleinschreibung zusammengeführt.
+- Ältere Zertifikate (Formatversion 1, HTML/PNG) liest nur das Python-Werkzeug.
+
+**Als CSV-Tabellen:**
 
 Jedes PDF enthält die Daten als eingebetteten Dateianhang **`tk-zertifikat.json`** (in PDF-Programmen unter „Anhänge“ sichtbar) – nur das, was auch auf dem Zertifikat steht.
 

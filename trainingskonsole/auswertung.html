@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Datenschutz: Die Seite darf keinerlei Verbindungen aufbauen (connect-src 'none', keine externen
+     Skripte, Schriften oder Bilder). Zertifikate werden ausschließlich im Browser gelesen. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Zertifikats-Auswertung · Trainingskonsole</title>
+<style>
+  :root{
+    --bg:#000;
+    --o:#ff9c00; --p:#ffcc99; --l:#cc99cc; --b:#9999ff; --t:#99ccff; --r:#cc6666; --y:#ffcc66; --g:#88cc88;
+    /* Datenfarben (kräftiger als die Rahmenfarben, auf Schwarz geprüft) */
+    --dLesen:#4fa3ff; --dUeben:#ff9c00; --dSpiel:#b56cc6;
+    --side:150px; --bar:26px; --gap:6px;
+    --font:"Antonio","Oswald","Bebas Neue","Arial Narrow","Roboto Condensed","Helvetica Neue",Arial,sans-serif;
+    --sans:"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--p);font-family:var(--font);font-stretch:condensed}
+  body{min-height:100vh;padding:14px}
+  button{font-family:var(--font);font-stretch:condensed;cursor:pointer;border:0}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+  /* ---------- Rahmen (wie Konsole) ---------- */
+  .frame{display:grid;grid-template-columns:var(--side) 1fr;grid-template-rows:auto 1fr auto;gap:0 var(--gap);max-width:1280px;margin:0 auto;min-height:calc(100vh - 28px)}
+  .elbow{position:relative;height:96px;background:var(--l)}
+  .elbow.tl{border-top-left-radius:70px 60px}
+  .elbow.bl{border-bottom-left-radius:70px 60px;background:var(--b);height:80px}
+  .elbow::after{content:"";position:absolute;right:calc(-1 * var(--gap));background:var(--bg);width:40px}
+  .elbow.tl::after{bottom:0;height:calc(100% - var(--bar));border-top-left-radius:34px 30px}
+  .elbow.bl::after{top:0;height:calc(100% - var(--bar));border-bottom-left-radius:34px 30px}
+  .elbow .lbl{position:absolute;left:18px;bottom:10px;color:#000;font-size:15px;letter-spacing:1px}
+  .elbow.bl .lbl{bottom:auto;top:12px}
+  .bars{display:flex;gap:var(--gap);align-items:flex-start;min-width:0}
+  .bars.bottom{align-items:flex-end}
+  .seg{height:var(--bar);flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;padding:0 8px;color:#000;font-size:14px;letter-spacing:1px}
+  .seg.grow{flex:1 1 auto;min-width:60px}
+  .cap{height:var(--bar);width:34px;border-radius:0 13px 13px 0;flex:0 0 auto}
+  .title{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--o);font-size:clamp(20px,3.2vw,34px);letter-spacing:2px;line-height:var(--bar);white-space:nowrap;padding:0 6px;text-transform:uppercase;margin-top:-4px}
+
+  .side{display:flex;flex-direction:column;gap:var(--gap);padding:var(--gap) 0}
+  .blk{background:var(--o);color:#000;min-height:58px;padding:6px 10px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;text-align:right;text-transform:uppercase;letter-spacing:1px;font-size:13px}
+  .blk b{font-size:22px;font-weight:600;letter-spacing:0}
+  .blk.grow{flex:1 1 auto}
+  .blk.c1{background:var(--p)}.blk.c2{background:var(--l)}.blk.c3{background:var(--b)}.blk.c4{background:var(--t)}.blk.c5{background:var(--y)}.blk.c6{background:var(--r)}
+  .blk.btn{cursor:pointer;font:inherit;font-size:13px}
+  .blk.btn:hover{filter:brightness(1.15)}
+  .blk.btn[disabled]{opacity:.35;cursor:default;filter:none}
+
+  main{padding:18px 6px 18px 18px;min-width:0}
+  h1,h2,h3{font-weight:500;text-transform:uppercase;letter-spacing:2px;margin:0 0 10px}
+  h1{color:var(--o);font-size:clamp(26px,4vw,44px)}
+  h2{color:var(--l);font-size:22px;margin-top:28px}
+  h3{color:var(--t);font-size:17px}
+  p,li,td,th,label,small,input,select{font-family:var(--sans);font-stretch:normal}
+  p{line-height:1.45;font-size:16px;margin:0 0 12px}
+  .muted{color:#b9a58e}
+  .pill{border-radius:22px;padding:9px 20px;font-size:17px;letter-spacing:1px;text-transform:uppercase;color:#000;background:var(--o)}
+  .pill:hover{filter:brightness(1.15)}
+  .pill.l{background:var(--l)}.pill.b{background:var(--b)}.pill.t{background:var(--t)}.pill.r{background:var(--r)}
+  .pill[disabled]{opacity:.35;cursor:default;filter:none}
+
+  /* ---------- Eingabe ---------- */
+  .schutz{border-left:6px solid var(--g);padding:8px 14px;margin:0 0 16px;background:#06140a;border-radius:0 14px 14px 0}
+  .schutz p{margin:0;font-size:15px;color:#cfe8cf}
+  .drop{border:3px dashed var(--l);border-radius:0 30px 30px 0;padding:26px 20px;text-align:center;transition:background .2s,border-color .2s;cursor:pointer}
+  .drop.over{background:#1a0f1a;border-color:var(--o)}
+  .drop p{margin:6px 0}
+  .drop .gross{font-family:var(--font);font-stretch:condensed;text-transform:uppercase;letter-spacing:2px;font-size:22px;color:var(--o)}
+  .knoepfe{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
+  .einst{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:flex-end;margin:16px 0 4px}
+  .einst label{display:flex;flex-direction:column;gap:4px;color:var(--l);text-transform:uppercase;letter-spacing:1.5px;font-size:13px}
+  .einst label.chk{flex-direction:row;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:15px;color:var(--p)}
+  .einst input[type=number],.einst select{background:#0d0d18;color:var(--p);border:3px solid var(--l);border-radius:0 16px 16px 0;padding:7px 12px;font-size:17px;width:180px}
+  .einst select{width:260px}
+  .einst input[type=checkbox]{width:18px;height:18px;accent-color:var(--o)}
+  #fortschritt{min-height:22px;margin:8px 0 0;color:var(--t)}
+
+  /* ---------- Kennzahlen ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:14px 0}
+  .kpi{border-left:8px solid var(--o);background:#120c05;padding:10px 12px;border-radius:0 16px 16px 0}
+  .kpi .k{text-transform:uppercase;letter-spacing:1.5px;font-size:13px;color:var(--l)}
+  .kpi .w{font-size:30px;color:var(--p);line-height:1.15;margin-top:2px}
+  .kpi .u{font-family:var(--sans);font-stretch:normal;font-size:13px;color:#b9a58e;margin-top:2px}
+  .kpi.c2{border-color:var(--l)}.kpi.c3{border-color:var(--b)}.kpi.c4{border-color:var(--t)}.kpi.c6{border-color:var(--r)}.kpi.c7{border-color:var(--g)}
+
+  .hinweise{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+  .tag{font-family:var(--sans);font-stretch:normal;font-size:13px;padding:3px 10px;border-radius:12px;background:#222;color:#ddd}
+  .tag.ok{background:#173a17;color:#bfe8bf}.tag.warn{background:#4a3410;color:#ffd894}.tag.err{background:#4a1616;color:#ffb3b3}.tag.info{background:#1d2346;color:#c4ccff}
+
+  /* ---------- Grafiken ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px}
+  .karte{border:2px solid #2a2333;border-radius:0 22px 22px 0;padding:12px 14px 10px;min-width:0;background:#07060a}
+  .karte.breit{grid-column:1/-1}
+  .karte{position:relative}
+  .pngknopf{position:absolute;top:10px;right:12px;background:#1d1626;color:var(--l);border:2px solid var(--l);border-radius:0 10px 10px 0;padding:2px 10px;font-size:13px;letter-spacing:1px}
+  .pngknopf:hover{background:var(--l);color:#000}
+  .karte h3{padding-right:60px}
+  .karte h3{margin-bottom:4px}
+  .karte .erkl{font-family:var(--sans);font-stretch:normal;font-size:13px;color:#b9a58e;margin:0 0 8px}
+  .karte svg{display:block;width:100%;height:auto;overflow:visible}
+  .karte svg text{font-family:var(--sans);font-size:12px;fill:#e8d6c2}
+  .karte svg text.dim{fill:#9a8a7a}
+  .karte svg .hit{fill:transparent}
+  .karte svg [data-tip]:hover .bar,.karte svg [data-tip]:hover.bar{filter:brightness(1.25)}
+  .karte svg .hit:hover{fill:rgba(255,255,255,.05)}
+  .legende{display:flex;flex-wrap:wrap;gap:6px 16px;margin:2px 0 8px;font-family:var(--sans);font-stretch:normal;font-size:13px}
+  .legende span{display:inline-flex;align-items:center;gap:6px}
+  .legende i{display:inline-block;width:12px;height:12px;border-radius:3px}
+  .leer{font-family:var(--sans);font-stretch:normal;color:#8a7a6a;font-size:14px;padding:14px 0}
+  #tip{position:fixed;pointer-events:none;z-index:50;background:#141018;border:2px solid var(--o);border-radius:0 12px 12px 0;padding:6px 10px;font:13px/1.4 var(--sans);color:var(--p);max-width:320px;display:none;white-space:pre-line}
+
+  /* ---------- Tabellen ---------- */
+  .tabwrap{overflow-x:auto;border:2px solid #2a2333;border-radius:0 18px 18px 0}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th,td{padding:6px 9px;text-align:right;white-space:nowrap;border-bottom:1px solid #1e1a24}
+  th{position:sticky;top:0;background:#16121c;color:var(--l);font-weight:600;cursor:pointer;user-select:none;font-size:13px}
+  th:hover{color:var(--o)}
+  th.an::after{content:" ▾";color:var(--o)}
+  th.an.auf::after{content:" ▴"}
+  td.l,th.l{text-align:left}
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:#15101a}
+  tbody tr.offen{background:#1d1426}
+  .mini{display:inline-block;height:8px;border-radius:0 4px 4px 0;background:var(--o);vertical-align:middle;margin-right:6px}
+  .detail{margin:12px 0 0;border-left:6px solid var(--o);padding:10px 14px;background:#0e0a12;border-radius:0 18px 18px 0}
+  .detail table{font-size:13px;margin:4px 0 12px}
+  .detail h3{margin-top:8px}
+  .st-ok{color:#9fdc9f}.st-warn{color:#ffcc66}.st-err{color:#ff9a9a}.st-info{color:#aab4ff}
+
+  .ausgabe{display:none}
+  .ausgabe.on{display:block}
+  footer.fuss{font-family:var(--sans);font-stretch:normal;font-size:12px;color:#7d6f62;margin-top:26px}
+
+  @media (max-width:720px){
+    :root{--side:84px;--bar:20px}
+    .grid{grid-template-columns:1fr}
+    .blk b{font-size:17px}
+  }
+  @media print{
+    html,body{background:#fff!important;color:#000;padding:0}
+    .side,.elbow,.bars,.eingabe,#tip,.nodruck{display:none!important}
+    .frame{display:block}
+    main{padding:0}
+    .karte,.kpi,.tabwrap,.detail{background:#fff;border-color:#bbb;break-inside:avoid}
+    .karte svg text{fill:#222}.karte svg text.dim{fill:#555}
+    h1,h2,h3,.kpi .k,.kpi .w,th{color:#000!important}
+    th{background:#eee;position:static;color:#000}
+    .tabwrap{overflow:visible!important;border:0!important}
+    table{font-size:10px;table-layout:auto}
+    th,td{white-space:nowrap;padding:3px 4px;border-bottom:1px solid #ccc}
+    th,td.l{white-space:normal}
+    td,th{color:#000!important}
+    .mini{display:none}
+    tbody tr.offen{background:none}
+    .st-ok,.st-warn,.st-err,.st-info,.muted{color:#000!important}
+    .tag{border:1px solid #999;background:#fff!important;color:#000!important}
+    .detail{border-left-color:#999}
+    p,td,.legende,.erkl{color:#000!important}
+  }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="elbow tl"><span class="lbl">TK-A</span></div>
+  <div class="bars">
+    <div class="seg grow" style="background:var(--l)"></div>
+    <div class="title">Zertifikats-Auswertung</div>
+    <div class="seg" style="background:var(--o);width:90px">TK-1.0</div>
+    <div class="cap" style="background:var(--b)"></div>
+  </div>
+
+  <aside class="side">
+    <div class="blk c3"><span>Eingegangen</span><b id="sbEin">0</b></div>
+    <div class="blk c1"><span>Rücklauf</span><b id="sbQuote">–</b></div>
+    <div class="blk"><span>Schüler/innen</span><b id="sbSchueler">0</b></div>
+    <div class="blk c2"><span>Ø aktive Zeit</span><b id="sbZeit">–</b></div>
+    <button class="blk c4 btn" id="sbCsv" disabled title="Schülerübersicht als CSV (Excel) speichern"><span>Export</span><b>CSV</b></button>
+    <button class="blk c2 btn" id="sbPng" disabled title="Gesamte Auswertung (Kennzahlen, Grafiken, Tabellen) als ein PNG-Bild speichern"><span>Gesamt</span><b>PNG</b></button>
+    <button class="blk c5 btn" id="sbDruck" disabled title="Auswertung drucken oder als PDF speichern"><span>Drucken</span><b>PDF</b></button>
+    <button class="blk c6 btn" id="sbLeeren" disabled title="Alle geladenen Zertifikate aus der Seite entfernen"><span>Leeren</span><b>✕</b></button>
+    <div class="blk c3 grow"></div>
+  </aside>
+
+  <main>
+    <h1>Auswertung der Lernzertifikate</h1>
+
+    <section class="eingabe">
+      <div class="schutz"><p><b>Datenschutz:</b> Die Zertifikate werden nur hier im Browser gelesen. Diese Seite lädt nichts nach und sendet nichts – auch nicht, wenn sie von einem Webserver kommt (technisch gesperrt). Beim Neuladen oder Schließen sind die Daten wieder weg.</p></div>
+
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Zertifikate auswählen">
+        <p class="gross">Zertifikate hierher ziehen</p>
+        <p class="muted">PDF-Zertifikate, gespeicherte Mails (.eml) mit Zertifikat im Anhang oder tk-zertifikat.json – gern viele auf einmal</p>
+        <div class="knoepfe">
+          <button class="pill" id="btnDateien" type="button">Dateien wählen</button>
+          <button class="pill l" id="btnOrdner" type="button">Ordner wählen</button>
+        </div>
+        <input type="file" id="inDateien" multiple accept=".pdf,.eml,.json,application/pdf,message/rfc822,application/json" hidden>
+        <input type="file" id="inOrdner" webkitdirectory multiple hidden>
+      </div>
+      <div id="fortschritt" aria-live="polite"></div>
+
+      <div class="einst">
+        <label>Erwartete Zertifikate<input type="number" id="erwartet" min="0" max="9999" step="1" placeholder="z. B. 24"></label>
+        <label>Sektor<select id="sektorWahl"><option value="">Alle Sektoren</option></select></label>
+        <label class="chk"><input type="checkbox" id="mitVeraendert"> veränderte Zertifikate mitzählen</label>
+      </div>
+    </section>
+
+    <section class="ausgabe" id="ausgabe">
+      <h2>Überblick</h2>
+      <div class="hinweise" id="hinweise"></div>
+      <div class="kpis" id="kpis"></div>
+
+      <div class="grid">
+        <div class="karte"><h3>Rücklauf</h3><p class="erkl" id="erklRuecklauf"></p><div id="gRuecklauf"></div></div>
+        <div class="karte"><h3>Wofür die Zeit genutzt wurde</h3><p class="erkl">Aktive Zeit aller Schüler/innen zusammen</p><div id="gZeitanteil"></div></div>
+        <div class="karte breit"><h3>Aktive Zeit je Schüler/in</h3><p class="erkl">Gestapelt nach Lesen, Üben und Spiel, sortiert nach Gesamtzeit. Zahl rechts: Minuten gesamt.</p><div id="gZeitSchueler"></div></div>
+        <div class="karte"><h3>Sektoren</h3><p class="erkl">Wie viele Schüler/innen in welchem Sektor aktiv waren (Zahl rechts: Minuten zusammen)</p><div id="gSektoren"></div></div>
+        <div class="karte"><h3>Quote richtig je Schüler/in</h3><p class="erkl">Anteil richtiger unter den bearbeiteten Aufgaben, gruppiert</p><div id="gQuoteVert"></div></div>
+        <div class="karte breit"><h3>Ergebnisse nach Themen</h3><p class="erkl">Quote richtig über alle Schüler/innen, schwächste Themen zuerst. Rechts: richtig / bearbeitet und Zahl der Schüler/innen.</p><div id="gThemen"></div></div>
+        <div class="karte breit"><h3>Lektionen</h3><p class="erkl">Wie viele gelesen haben, Ø Lesezeit der Lesenden und Mini-Checks (bestanden / versucht)</p><div id="gLektionen"></div></div>
+        <div class="karte"><h3>Runden nach Art</h3><p class="erkl">Anzahl Runden, davon abgebrochen (schraffiert)</p><div id="gRunden"></div></div>
+        <div class="karte"><h3>Wann geübt wurde</h3><p class="erkl">Rundenstarts nach Uhrzeit (Ortszeit dieses Rechners)</p><div id="gUhrzeit"></div></div>
+        <div class="karte breit"><h3>Eingang nach Tag</h3><p class="erkl">Erstellungsdatum der eingegangenen Zertifikate</p><div id="gTage"></div></div>
+      </div>
+
+      <h2>Schüler/innen</h2>
+      <p class="muted nodruck">Spaltenkopf klicken zum Sortieren, Zeile klicken für Einzelheiten.</p>
+      <div class="tabwrap"><table id="tabSchueler"></table></div>
+      <div id="detail"></div>
+
+      <h2>Dateien</h2>
+      <div class="tabwrap"><table id="tabDateien"></table></div>
+      <footer class="fuss">Prüfcode: Prüfsumme über die Zertifikatsdaten. „Verändert“ heißt, die Daten passen nicht mehr zum Prüfcode (nachträglich bearbeitet). Kein Fälschungsschutz, nur ein Hinweis. Überschneiden sich die Zeiträume mehrerer Zertifikate derselben Person, wird nur das umfangreichste gezählt, damit nichts doppelt eingeht.</footer>
+    </section>
+  </main>
+
+  <div class="elbow bl"><span class="lbl">LOKAL</span></div>
+  <div class="bars bottom">
+    <div class="seg grow" style="background:var(--b)"></div>
+    <div class="seg" style="background:var(--l);width:120px">KEIN UPLOAD</div>
+    <div class="cap" style="background:var(--o)"></div>
+  </div>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   Zertifikats-Auswertung der Trainingskonsole
+   Liest Zertifikate (Format tk-zertifikat, Version 2) vollständig im Browser.
+   Keine Bibliotheken, kein Netzwerk. Prüfcode wie zertifikat.js / zertifikate-auslesen.py.
+   ===================================================================== */
+const FORMAT = 'tk-zertifikat';
+const $ = id => document.getElementById(id);
+const S = { eintraege: [], erwartet: 0, mitVeraendert: false, sektor: '', sort: { k: 'aktiv', dir: -1 }, offen: null, ergebnis: null };
+
+/* ---------- Prüfcode (identisch zu zertifikat.js) ---------- */
+function kanon(o){
+  if(Array.isArray(o)) return '[' + o.map(kanon).join(',') + ']';
+  if(o && typeof o === 'object') return '{' + Object.keys(o).sort().map(k => JSON.stringify(k) + ':' + kanon(o[k])).join(',') + '}';
+  return JSON.stringify(o);
+}
+function pruefsumme(t){
+  t += '|TK-Z2';
+  let a = 0x811c9dc5, b = 0x01000193 ^ 0x5bd1e995;
+  for(let i = 0; i < t.length; i++){ const c = t.charCodeAt(i); a = Math.imul(a ^ c, 16777619) >>> 0; b = Math.imul(b ^ c, 2246822519) >>> 0; b = (b << 13 | b >>> 19) >>> 0; }
+  const h = (a.toString(16).padStart(8, '0') + (b >>> 0).toString(16).padStart(8, '0')).toUpperCase();
+  return h.slice(0, 4) + '-' + h.slice(4, 8) + '-' + h.slice(8, 12);
+}
+const pruefeV2 = d => pruefsumme(kanon(Object.assign({}, d, { pruefcode: '' }))) === d.pruefcode;
+
+/* ---------- Bytes ---------- */
+function latin1(b){ let s = ''; for(let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return s; }
+const utf8 = b => new TextDecoder('utf-8').decode(b);
+async function inflate(u){
+  if(typeof DecompressionStream === 'undefined') throw new Error('komprimierte Daten – bitte aktuellen Browser verwenden');
+  const strom = new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'));
+  return new Uint8Array(await new Response(strom).arrayBuffer());
+}
+
+/* ---------- PDF: eingebetteten Anhang tk-zertifikat.json suchen ---------- */
+async function ausPdf(b){
+  const s = latin1(b);
+  let i = 0;
+  while((i = s.indexOf('/EmbeddedFile', i)) >= 0){
+    const pos = i; i += 13;
+    if(s[i] === 's') continue;                        // /EmbeddedFiles (Namensbaum)
+    const objStart = s.lastIndexOf(' obj', pos), streamPos = s.indexOf('stream', pos);
+    if(objStart < 0 || streamPos < 0) continue;
+    const kopf = s.slice(objStart, streamPos);
+    if(kopf.includes('endobj')) continue;
+    let start = streamPos + 6;
+    if(s[start] === '\r') start++;
+    if(s[start] === '\n') start++;
+    const m = /\/Length\s+(\d+)\b(?!\s+\d+\s+R)/.exec(kopf);
+    let ende = m ? start + Number(m[1]) : s.indexOf('endstream', start);
+    if(!m) while(ende > start && (s[ende - 1] === '\n' || s[ende - 1] === '\r')) ende--;
+    let inhalt = b.subarray(start, ende);
+    try{
+      if(/\/FlateDecode/.test(kopf)) inhalt = await inflate(inhalt);
+      const d = JSON.parse(utf8(inhalt));
+      if(d && d.format === FORMAT) return d;
+    }catch(e){ /* nächsten Anhang versuchen */ }
+  }
+  throw new Error(s.includes('tk-zertifikat') ? 'Daten nicht lesbar (PDF neu gespeichert oder „gedruckt“?)' : 'keine Zertifikatsdaten im PDF');
+}
+
+/* ---------- gespeicherte Mail (.eml): Anhänge herausholen ---------- */
+function emlAnhaenge(b){
+  const t = latin1(b), out = [];
+  for(const teil of t.split(/\r?\n--[^\r\n]*/)){
+    const trenn = teil.search(/\r?\n\r?\n/);
+    if(trenn < 0) continue;
+    const kopf = teil.slice(0, trenn).replace(/\r?\n[ \t]+/g, ' ');
+    if(!/content-transfer-encoding:\s*base64/i.test(kopf)) continue;
+    const nm = /filename\*?=(?:[\w-]*'[\w-]*')?"?([^";\r\n]+)/i.exec(kopf) || /\bname\*?=(?:[\w-]*'[\w-]*')?"?([^";\r\n]+)/i.exec(kopf);
+    let name = nm ? nm[1].trim() : 'Anhang';
+    try{ name = decodeURIComponent(name); }catch(e){}
+    const istPdf = /application\/pdf/i.test(kopf) || /\.pdf\b/i.test(name), istJson = /\.json\b/i.test(name);
+    if(!istPdf && !istJson) continue;
+    try{
+      const b64 = teil.slice(trenn).replace(/[^A-Za-z0-9+/=]/g, '');
+      out.push({ name, typ: istPdf ? 'pdf' : 'json', bytes: Uint8Array.from(atob(b64), c => c.charCodeAt(0)) });
+    }catch(e){ /* defekter Anhang */ }
+  }
+  return out;
+}
+
+/* ---------- Dateien aufnehmen ---------- */
+function aufnehmen(datei, d){
+  const e = { datei, daten: null, status: 'fehler', hinweis: '' };
+  if(!d || d.format !== FORMAT){ e.hinweis = 'keine Zertifikatsdaten'; }
+  else if((d.version || 1) < 2){ e.hinweis = 'älteres Format (Version 1) – mit werkzeuge/zertifikate-auslesen.py auswerten'; }
+  else{
+    e.daten = d; e.key = kanon(d);
+    const vorher = S.eintraege.find(x => x.key === e.key && x.status !== 'doppelt');
+    if(vorher){ e.status = 'doppelt'; e.hinweis = 'gleich wie ' + vorher.datei; }
+    else{
+      e.status = pruefeV2(d) ? 'ok' : 'veraendert';
+      if(e.status === 'veraendert') e.hinweis = 'Daten passen nicht zum Prüfcode';
+      if(d.version > 2) e.hinweis = (e.hinweis ? e.hinweis + '; ' : '') + 'neuere Formatversion ' + d.version;
+    }
+  }
+  S.eintraege.push(e);
+}
+async function lesen(name, typ, bytes){
+  try{
+    if(typ === 'pdf') aufnehmen(name, await ausPdf(bytes));
+    else if(typ === 'json') aufnehmen(name, JSON.parse(utf8(bytes)));
+    else if(typ === 'eml'){
+      const anh = emlAnhaenge(bytes);
+      if(!anh.length) S.eintraege.push({ datei: name, status: 'fehler', hinweis: 'kein Zertifikat im Mail-Anhang' });
+      for(const a of anh) await lesen(name + ' → ' + a.name, a.typ, a.bytes);
+    }
+  }catch(err){ S.eintraege.push({ datei: name, status: 'fehler', hinweis: err.message || String(err) }); }
+}
+async function dateienLesen(liste){
+  const files = Array.from(liste).filter(f => /\.(pdf|eml|json)$/i.test(f.name));
+  if(!files.length){ $('fortschritt').textContent = 'Keine passenden Dateien gefunden (PDF, EML oder JSON).'; return; }
+  let n = 0;
+  for(const f of files){
+    $('fortschritt').textContent = 'Lese ' + (++n) + ' von ' + files.length + ' …';
+    const typ = f.name.toLowerCase().split('.').pop();
+    await lesen(f.webkitRelativePath || f.name, typ, new Uint8Array(await f.arrayBuffer()));
+  }
+  const neu = S.eintraege.slice(-files.length);
+  $('fortschritt').textContent = files.length + ' Datei(en) gelesen.' + (neu.some(e => e.status === 'fehler') ? ' Nicht alle enthielten lesbare Zertifikate – siehe „Dateien“ unten.' : '');
+  zeichnen();
+}
+
+/* ---------- Hilfen ---------- */
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const zahl = v => { const n = Number(v); return isFinite(n) ? n : 0; };
+const fmt = n => Math.round(n).toLocaleString('de-DE');
+const fmt1 = n => (Math.round(n * 10) / 10).toLocaleString('de-DE');
+const pz = (a, b) => b > 0 ? Math.round(100 * a / b) : null;
+const pzT = (a, b) => b > 0 ? Math.round(100 * a / b) + ' %' : '–';
+function dauer(min){ min = Math.round(min); if(min < 60) return min + ' min'; return Math.floor(min / 60) + ' h ' + String(min % 60).padStart(2, '0') + ' min'; }
+const normName = n => String(n || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('de');
+const zeitpunkt = s => { const t = Date.parse(s); return isNaN(t) ? null : t; };
+const datumKurz = t => t == null ? '–' : new Date(t).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+const MODUS = { training: 'Training', einsatz: 'Einsatz', thema: 'Themen-Runde', minicheck: 'Mini-Check' };
+
+/* ---------- Auswertung ---------- */
+function sicht(d){
+  const sek = (d.sektoren || []).filter(s => !S.sektor || s.id === S.sektor);
+  if(S.sektor && !sek.length) return null;
+  const sum = k => sek.reduce((a, s) => a + zahl((s.summen || {})[k]), 0);
+  const sumA = k => sek.reduce((a, s) => a + zahl((s.aktivMin || {})[k]), 0);
+  const a = d.aktivMin || {};
+  const zeit = S.sektor ? { gesamt: sumA('gesamt'), lesen: sumA('lesen'), ueben: sumA('ueben'), spiel: 0 }
+                        : { gesamt: zahl(a.gesamt), lesen: zahl(a.lesen), ueben: zahl(a.ueben), spiel: zahl(a.spiel) };
+  let mcB = 0, mcV = 0, gelesen = 0;
+  for(const s of sek) for(const l of (s.lektionen || [])){ if(zahl(l.lesenMin) > 0) gelesen++; if(l.miniCheck){ mcV++; if(l.miniCheck === 'bestanden') mcB++; } }
+  return { sek, zeit, runden: sum('runden'), aufgaben: sum('aufgaben'), bearbeitet: sum('bearbeitet'), richtig: sum('richtig'), punkte: sum('punkte'),
+    besteSerie: Math.max(0, ...sek.map(s => zahl((s.summen || {}).besteSerie))), mcB, mcV, gelesen };
+}
+
+function auswerten(){
+  for(const e of S.eintraege) e.ueberlappt = null;
+  const lesbar = S.eintraege.filter(e => e.daten && e.status !== 'doppelt');
+  const zaehlbar = lesbar.filter(e => e.status === 'ok' || (S.mitVeraendert && e.status === 'veraendert'));
+
+  /* je Person gruppieren; überlappende Zeiträume nur einmal werten */
+  const personen = new Map();
+  for(const e of zaehlbar){
+    const k = normName(e.daten.name) || '(ohne Namen)';
+    if(!personen.has(k)) personen.set(k, { name: String(e.daten.name || '').trim() || '(ohne Namen)', zert: [] });
+    personen.get(k).zert.push(e);
+  }
+  const gewertet = [];
+  for(const p of personen.values()){
+    const z = p.zert.slice().sort((a, b) => (zeitpunkt(a.daten.zeitraum && a.daten.zeitraum.von) || 0) - (zeitpunkt(b.daten.zeitraum && b.daten.zeitraum.von) || 0));
+    const gruppen = [];
+    for(const e of z){
+      const zr = e.daten.zeitraum || {}, von = zeitpunkt(zr.von) || zeitpunkt(e.daten.erstellt) || 0, bis = zeitpunkt(zr.bis) || zeitpunkt(e.daten.erstellt) || von;
+      const g = gruppen[gruppen.length - 1];
+      if(g && von <= g.bis){ g.liste.push(e); g.bis = Math.max(g.bis, bis); } else gruppen.push({ bis, liste: [e] });
+    }
+    p.gewertet = [];
+    for(const g of gruppen){
+      const best = g.liste.reduce((a, b) => {
+        const za = zahl((a.daten.aktivMin || {}).gesamt), zb = zahl((b.daten.aktivMin || {}).gesamt);
+        return zb > za || (zb === za && (zeitpunkt(b.daten.erstellt) || 0) > (zeitpunkt(a.daten.erstellt) || 0)) ? b : a;
+      });
+      for(const e of g.liste) if(e !== best) e.ueberlappt = best.datei;
+      p.gewertet.push(best); gewertet.push(best);
+    }
+  }
+
+  /* Kennzahlen je Person */
+  const schueler = [];
+  for(const p of personen.values()){
+    const s = { name: p.name, zert: p.zert, gewertet: p.gewertet, aktiv: 0, lesen: 0, ueben: 0, spiel: 0, runden: 0, aufgaben: 0, bearbeitet: 0, richtig: 0, punkte: 0,
+      besteSerie: 0, mcB: 0, mcV: 0, gelesen: 0, sektoren: new Set(), letzte: null, veraendert: p.zert.some(e => e.status === 'veraendert') };
+    for(const e of p.gewertet){
+      const v = sicht(e.daten); if(!v) continue;
+      s.aktiv += v.zeit.gesamt; s.lesen += v.zeit.lesen; s.ueben += v.zeit.ueben; s.spiel += v.zeit.spiel;
+      for(const k of ['runden', 'aufgaben', 'bearbeitet', 'richtig', 'punkte', 'mcB', 'mcV', 'gelesen']) s[k] += v[k];
+      s.besteSerie = Math.max(s.besteSerie, v.besteSerie);
+      v.sek.forEach(x => s.sektoren.add(x.id));
+      const t = zeitpunkt((e.daten.zeitraum || {}).bis) || zeitpunkt(e.daten.erstellt);
+      if(t && (!s.letzte || t > s.letzte)) s.letzte = t;
+      s.hat = true;
+    }
+    if(s.hat) schueler.push(s);
+  }
+
+  /* Sammlungen über alle */
+  const sektoren = new Map(), themen = new Map(), lektionen = new Map(), modi = new Map(), stunden = new Array(24).fill(0);
+  for(const e of gewertet){
+    const v = sicht(e.daten); if(!v) continue;
+    const person = normName(e.daten.name);
+    for(const sk of v.sek){
+      const sid = sk.id || sk.titel;
+      if(!sektoren.has(sid)) sektoren.set(sid, { titel: sk.titel || sid, quadrant: sk.quadrant || '', personen: new Set(), min: 0, runden: 0 });
+      const so = sektoren.get(sid); so.personen.add(person); so.min += zahl((sk.aktivMin || {}).gesamt); so.runden += zahl((sk.summen || {}).runden);
+      for(const t of (sk.themen || [])){
+        const k = sid + '|' + (t.id || t.name);
+        if(!themen.has(k)) themen.set(k, { name: t.name || t.id, sektor: sk.titel || sid, richtig: 0, aufgaben: 0, personen: new Set() });
+        const to = themen.get(k); to.richtig += zahl(t.richtig); to.aufgaben += zahl(t.aufgaben); if(zahl(t.aufgaben) > 0) to.personen.add(person);
+      }
+      for(const l of (sk.lektionen || [])){
+        const k = sid + '|' + (l.id || l.titel);
+        if(!lektionen.has(k)) lektionen.set(k, { titel: l.titel || l.id, sektor: sk.titel || sid, leser: new Set(), min: 0, mcB: 0, mcV: 0 });
+        const lo = lektionen.get(k);
+        if(zahl(l.lesenMin) > 0){ lo.leser.add(person); lo.min += zahl(l.lesenMin); }
+        if(l.miniCheck){ lo.mcV++; if(l.miniCheck === 'bestanden') lo.mcB++; }
+      }
+      for(const r of (sk.runden || [])){
+        const m = r.modus || 'sonstige';
+        if(!modi.has(m)) modi.set(m, { anzahl: 0, abgebrochen: 0, richtig: 0, bearbeitet: 0 });
+        const mo = modi.get(m); mo.anzahl++; if(r.abgebrochen) mo.abgebrochen++; mo.richtig += zahl(r.richtig); mo.bearbeitet += zahl(r.bearbeitet);
+        const t = zeitpunkt(r.start); if(t != null) stunden[new Date(t).getHours()]++;
+      }
+    }
+  }
+  const tage = new Map();
+  for(const e of lesbar){
+    const t = zeitpunkt(e.daten.erstellt); if(t == null) continue;
+    const d = new Date(t), k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    tage.set(k, (tage.get(k) || 0) + 1);
+  }
+  const zaehl = st => S.eintraege.filter(e => e.status === st).length;
+  return { lesbar, zaehlbar, gewertet, schueler, sektoren, themen, lektionen, modi, stunden, tage,
+    n: { ok: zaehl('ok'), veraendert: zaehl('veraendert'), doppelt: zaehl('doppelt'), fehler: zaehl('fehler'), ueberlappt: S.eintraege.filter(e => e.ueberlappt).length } };
+}
+
+/* ---------- SVG-Grafiken ---------- */
+let W = 640;
+const setze = (id, html) => { $(id).innerHTML = html; };
+function breite(id){ W = S.exportW ? ($(id).closest('.karte').classList.contains('breit') ? S.exportW.voll : S.exportW.halb) : Math.max(300, Math.round($(id).clientWidth || 600)); }
+function leer(t){ return '<div class="leer">' + esc(t || 'Noch keine Daten.') + '</div>'; }
+function textKuerzen(t, max){ t = String(t); return t.length > max ? t.slice(0, max - 1) + '…' : t; }
+function schraffur(id, farbe){ return '<defs><pattern id="' + id + '" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="' + farbe + '"/><rect width="2.4" height="6" fill="#000" opacity=".55"/></pattern></defs>'; }
+function legende(eintraege){ return '<div class="legende">' + eintraege.map(([t, f]) => '<span><i style="background:' + f + '"></i>' + esc(t) + '</span>').join('') + '</div>'; }
+
+/* Ring: werte [{label, wert, farbe, muster}] */
+function ring(werte, mitte, unter){
+  const summe = werte.reduce((a, w) => a + w.wert, 0);
+  const R = 70, r = 46, cx = 90, cy = 90; let w0 = -Math.PI / 2, teile = '';
+  if(summe > 0) for(const w of werte){
+    if(w.wert <= 0) continue;
+    const anteil = w.wert / summe, w1 = w0 + anteil * Math.PI * 2 - (anteil < 1 ? 0.02 : 0.0001);
+    const gross = (w1 - w0) > Math.PI ? 1 : 0, P = (rad, a) => (cx + rad * Math.cos(a)).toFixed(2) + ' ' + (cy + rad * Math.sin(a)).toFixed(2);
+    const d = 'M' + P(R, w0) + ' A' + R + ' ' + R + ' 0 ' + gross + ' 1 ' + P(R, w1) + ' L' + P(r, w1) + ' A' + r + ' ' + r + ' 0 ' + gross + ' 0 ' + P(r, w0) + 'Z';
+    teile += '<path class="bar" d="' + d + '" fill="' + (w.muster || w.farbe) + '" data-tip="' + esc(w.label + ': ' + w.text) + '"/>';
+    w0 += anteil * Math.PI * 2;
+  }
+  else teile = '<circle cx="' + cx + '" cy="' + cy + '" r="' + ((R + r) / 2) + '" fill="none" stroke="#2a2333" stroke-width="' + (R - r) + '"/>';
+  const liste = werte.map((w, i) => '<g transform="translate(200,' + (40 + i * 30) + ')"><rect width="14" height="14" rx="3" fill="' + (w.muster || w.farbe) + '"/><text x="22" y="12">' + esc(w.label) + '</text><text x="' + Math.max(180, W - 210) + '" y="12" text-anchor="end">' + esc(w.text) + '</text></g>').join('');
+  const defs = werte.filter(w => w.defs).map(w => w.defs).join('');
+  return '<svg viewBox="0 0 ' + W + ' 185" role="img">' + defs + teile +
+    '<text x="' + cx + '" y="' + (cy + 4) + '" text-anchor="middle" style="font-size:24px;fill:#ffcc99">' + esc(mitte) + '</text>' +
+    (unter ? '<text x="' + cx + '" y="' + (cy + 22) + '" text-anchor="middle" class="dim">' + esc(unter) + '</text>' : '') + liste + '</svg>';
+}
+
+/* Waagrechte Balken. zeilen [{label, sub, teile:[{wert, farbe, tip}], rechts, tip}], max */
+function balken(zeilen, opt){
+  opt = opt || {};
+  if(!zeilen.length) return leer(opt.leer);
+  const LW = opt.labelBreite || 190, RW = opt.rechtsBreite || 110, H = opt.zeile || 22, BH = opt.balken || 14, X0 = LW + 8, BW = W - X0 - RW;
+  const max = opt.max || Math.max(1, ...zeilen.map(z => z.teile.reduce((a, t) => a + t.wert, 0)));
+  let out = '';
+  zeilen.forEach((z, i) => {
+    const y = i * H + 4; let x = X0, segs = '';
+    z.teile.forEach((t, j) => {
+      if(t.wert <= 0) return;
+      let w = t.wert / max * BW; const letzte = !z.teile.slice(j + 1).some(u => u.wert > 0);
+      const breite = Math.max(1, w - (letzte ? 0 : 2));
+      const rund = letzte && breite > 4;
+      segs += rund ? '<path class="bar" fill="' + t.farbe + '" d="M' + x.toFixed(1) + ' ' + y + 'h' + (breite - 4).toFixed(1) + 'a4 4 0 0 1 4 4v' + (BH - 8) + 'a4 4 0 0 1 -4 4h' + (-(breite - 4)).toFixed(1) + 'z"' + (t.tip ? ' data-tip="' + esc(t.tip) + '"' : '') + '/>'
+                   : '<rect class="bar" x="' + x.toFixed(1) + '" y="' + y + '" width="' + breite.toFixed(1) + '" height="' + BH + '" fill="' + t.farbe + '"' + (t.tip ? ' data-tip="' + esc(t.tip) + '"' : '') + '/>';
+      x += w;
+    });
+    out += '<g' + (z.tip ? ' data-tip="' + esc(z.tip) + '"' : '') + '><rect class="hit" x="0" y="' + (y - (H - BH) / 2) + '" width="' + W + '" height="' + H + '"/>' +
+      '<text x="' + LW + '" y="' + (y + BH - 3) + '" text-anchor="end">' + esc(textKuerzen(z.label, opt.kuerzen || 30)) + '</text>' +
+      (z.sub ? '<text x="' + LW + '" y="' + (y + BH + 9) + '" text-anchor="end" class="dim" style="font-size:10px">' + esc(textKuerzen(z.sub, 36)) + '</text>' : '') +
+      '<line x1="' + X0 + '" x2="' + X0 + '" y1="' + (y - 3) + '" y2="' + (y + BH + 3) + '" stroke="#3a3344"/>' + segs +
+      '<text x="' + (W - 4) + '" y="' + (y + BH - 3) + '" text-anchor="end">' + esc(z.rechts) + '</text></g>';
+  });
+  let gitter = '';
+  if(opt.prozent) for(const p of [50, 100]){ const gx = X0 + p / 100 * BW; gitter += '<line x1="' + gx + '" x2="' + gx + '" y1="0" y2="' + (zeilen.length * H + 4) + '" stroke="#2a2333" stroke-dasharray="3 3"/><text x="' + gx + '" y="' + (zeilen.length * H + 16) + '" text-anchor="middle" class="dim">' + p + ' %</text>'; }
+  return (opt.defs ? '' : '') + '<svg viewBox="0 0 ' + W + ' ' + (zeilen.length * H + (opt.prozent ? 22 : 8)) + '" role="img">' + (opt.defs || '') + gitter + out + '</svg>';
+}
+
+/* Säulen: werte [{label, wert, tip, teile?}] */
+function saeulen(werte, opt){
+  opt = opt || {};
+  if(!werte.length || !werte.some(w => w.wert > 0)) return leer(opt.leer);
+  const H = 170, unten = 26, oben = 14, links = 30, BW = (W - links) / werte.length, max = Math.max(1, ...werte.map(w => w.wert));
+  const schritt = max <= 5 ? 1 : Math.ceil(max / 4);
+  let achse = '';
+  for(let v = 0; v <= max; v += schritt){ const y = H - unten - v / max * (H - unten - oben); achse += '<line x1="' + links + '" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="' + (v ? '#221d29' : '#3a3344') + '"/><text x="' + (links - 6) + '" y="' + (y + 4) + '" text-anchor="end" class="dim">' + v + '</text>'; }
+  let s = '';
+  werte.forEach((w, i) => {
+    const x = links + i * BW, h = w.wert / max * (H - unten - oben), bw = Math.max(2, Math.min(46, BW - 4)), bx = x + (BW - bw) / 2, y = H - unten - h;
+    s += '<g data-tip="' + esc(w.tip) + '"><rect class="hit" x="' + x + '" y="0" width="' + BW + '" height="' + H + '"/>';
+    if(h > 0) s += h > 4 ? '<path class="bar" fill="' + (opt.farbe || 'var(--dUeben)') + '" d="M' + bx + ' ' + (H - unten) + 'v' + (-(h - 4)).toFixed(1) + 'a4 4 0 0 1 4 -4h' + (bw - 8) + 'a4 4 0 0 1 4 4v' + (h - 4).toFixed(1) + 'z"/>'
+                         : '<rect class="bar" x="' + bx + '" y="' + y + '" width="' + bw + '" height="' + h + '" fill="' + (opt.farbe || 'var(--dUeben)') + '"/>';
+    if(!opt.labelJede || i % opt.labelJede === 0) s += '<text x="' + (x + BW / 2) + '" y="' + (H - 8) + '" text-anchor="middle" class="dim">' + esc(w.label) + '</text>';
+    s += '</g>';
+  });
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img">' + achse + s + '</svg>';
+}
+
+/* ---------- Zeichnen ---------- */
+function zeichnen(){
+  const E = S.ergebnis = auswerten();
+  const hatDaten = S.eintraege.length > 0;
+  $('ausgabe').classList.toggle('on', hatDaten);
+  for(const id of ['sbCsv', 'sbPng', 'sbDruck', 'sbLeeren']) $(id).disabled = !hatDaten;
+
+  /* Sektorauswahl aktualisieren */
+  const alleSek = new Map();
+  for(const e of E.lesbar) for(const s of (e.daten.sektoren || [])) alleSek.set(s.id, s.titel || s.id);
+  const sel = $('sektorWahl'), alt = S.sektor;
+  sel.innerHTML = '<option value="">Alle Sektoren</option>' + Array.from(alleSek).sort((a, b) => a[1].localeCompare(b[1], 'de')).map(([id, t]) => '<option value="' + esc(id) + '"' + (id === alt ? ' selected' : '') + '>' + esc(t) + '</option>').join('');
+
+  const sch = E.schueler, nS = sch.length;
+  const ein = E.lesbar.length, erw = S.erwartet;
+  const sum = k => sch.reduce((a, s) => a + s[k], 0);
+  const aktiv = sum('aktiv'), lesenM = sum('lesen'), uebenM = sum('ueben'), spielM = sum('spiel');
+  const bearb = sum('bearbeitet'), richtig = sum('richtig'), runden = sum('runden'), mcB = sum('mcB'), mcV = sum('mcV');
+
+  $('sbEin').textContent = ein;
+  $('sbQuote').textContent = erw ? Math.round(100 * Math.min(ein, erw) / erw) + ' %' : '–';
+  $('sbSchueler').textContent = nS;
+  $('sbZeit').textContent = nS ? Math.round(aktiv / nS) + ' min' : '–';
+  if(!hatDaten) return;
+
+  /* Hinweise */
+  const h = [];
+  h.push('<span class="tag ok">' + E.n.ok + ' gültig</span>');
+  if(E.n.veraendert) h.push('<span class="tag warn">' + E.n.veraendert + ' verändert' + (S.mitVeraendert ? ' (mitgezählt)' : ' (nicht gezählt)') + '</span>');
+  if(E.n.doppelt) h.push('<span class="tag info">' + E.n.doppelt + ' doppelt (einmal gezählt)</span>');
+  if(E.n.ueberlappt) h.push('<span class="tag info">' + E.n.ueberlappt + ' mit überschneidendem Zeitraum (nicht zusätzlich gezählt)</span>');
+  if(E.n.fehler) h.push('<span class="tag err">' + E.n.fehler + ' nicht lesbar</span>');
+  if(S.sektor) h.push('<span class="tag info">Filter: ' + esc(alleSek.get(S.sektor) || S.sektor) + ' (Spielzeit nicht enthalten)</span>');
+  $('hinweise').innerHTML = h.join('');
+
+  /* Kennzahlen */
+  const kpi = (k, w, u, c) => '<div class="kpi ' + (c || '') + '"><div class="k">' + k + '</div><div class="w">' + w + '</div><div class="u">' + u + '</div></div>';
+  $('kpis').innerHTML =
+    kpi('Rücklauf', erw ? pzT(Math.min(ein, erw), erw) : '–', erw ? ein + ' von ' + erw + ' Zertifikaten' : ein + ' eingegangen · erwartete Zahl oben eintragen', 'c3') +
+    kpi('Schüler/innen', nS, E.gewertet.length + ' gewertete Zertifikate', 'c2') +
+    kpi('Aktive Zeit gesamt', dauer(aktiv), 'alle zusammen', '') +
+    kpi('Ø je Schüler/in', nS ? dauer(aktiv / nS) : '–', nS ? 'Median ' + dauer(median(sch.map(s => s.aktiv))) : '', '') +
+    kpi('Ø Lesen', nS ? dauer(lesenM / nS) : '–', pzT(lesenM, aktiv) + ' der Zeit', 'c4') +
+    kpi('Ø Üben', nS ? dauer(uebenM / nS) : '–', pzT(uebenM, aktiv) + ' der Zeit', '') +
+    (S.sektor ? '' : kpi('Ø Spiel', nS ? dauer(spielM / nS) : '–', pzT(spielM, aktiv) + ' der Zeit', 'c2')) +
+    kpi('Runden', fmt(runden), nS ? 'Ø ' + fmt1(runden / nS) + ' je Schüler/in' : '', 'c3') +
+    kpi('Aufgaben bearbeitet', fmt(bearb), nS ? 'Ø ' + fmt1(bearb / nS) + ' je Schüler/in' : '', 'c4') +
+    kpi('Quote richtig', pzT(richtig, bearb), fmt(richtig) + ' von ' + fmt(bearb) + ' richtig', 'c7') +
+    kpi('Mini-Checks', mcV ? mcB + ' / ' + mcV : '–', mcV ? pzT(mcB, mcV) + ' bestanden' : 'keine versucht', 'c6');
+
+  /* Rücklauf */
+  const offen = Math.max(0, erw - ein);
+  $('erklRuecklauf').textContent = erw ? 'Eingegangene Zertifikate (ohne Doppelte) gegenüber ' + erw + ' erwarteten' : 'Tragen Sie oben ein, wie viele Zertifikate erwartet werden (z. B. Kursgröße).';
+  const okN = E.lesbar.filter(e => e.status === 'ok').length, verN = E.lesbar.filter(e => e.status === 'veraendert').length;
+  breite('gRuecklauf'); $('gRuecklauf').innerHTML = ring([
+    { label: 'gültig', wert: okN, farbe: '#88cc88', text: okN + '' },
+    { label: 'verändert', wert: verN, farbe: '#ffcc66', muster: 'url(#mVer)', defs: schraffur('mVer', '#ffcc66'), text: verN + '' },
+    { label: erw ? 'ausstehend' : 'ausstehend (unbekannt)', wert: offen, farbe: '#3a3344', text: erw ? offen + '' : '–' }
+  ], erw ? pzT(Math.min(ein, erw), erw) : ein + '', erw ? ein + ' / ' + erw : 'eingegangen');
+
+  /* Zeitanteile */
+  breite('gZeitanteil'); $('gZeitanteil').innerHTML = aktiv ? ring([
+    { label: 'Lesen (Lektionen)', wert: lesenM, farbe: 'var(--dLesen)', text: dauer(lesenM) + ' · ' + pzT(lesenM, aktiv) },
+    { label: 'Üben (Aufgaben)', wert: uebenM, farbe: 'var(--dUeben)', text: dauer(uebenM) + ' · ' + pzT(uebenM, aktiv) },
+    { label: 'Spiel (Asteroiden-Scan)', wert: spielM, farbe: 'var(--dSpiel)', text: dauer(spielM) + ' · ' + pzT(spielM, aktiv) }
+  ].filter(w => !(S.sektor && w.wert === 0 && w.label.startsWith('Spiel'))), aktiv >= 100 ? fmt1(aktiv / 60) + ' h' : Math.round(aktiv) + ' min', 'aktiv') : leer('Keine aktive Zeit erfasst.');
+
+  /* Zeit je Schüler */
+  const nachZeit = sch.slice().sort((a, b) => b.aktiv - a.aktiv);
+  const rest = s => Math.max(0, s.aktiv - s.lesen - s.ueben - s.spiel);
+  breite('gZeitSchueler'); $('gZeitSchueler').innerHTML = legende([['Lesen', 'var(--dLesen)'], ['Üben', 'var(--dUeben)']].concat(S.sektor ? [] : [['Spiel', 'var(--dSpiel)']])) +
+    balken(nachZeit.map(s => ({ label: s.name, rechts: Math.round(s.aktiv) + ' min',
+      tip: s.name + '\nAktiv: ' + dauer(s.aktiv) + '\nLesen: ' + dauer(s.lesen) + ' · Üben: ' + dauer(s.ueben) + (S.sektor ? '' : ' · Spiel: ' + dauer(s.spiel)) + '\nQuote richtig: ' + pzT(s.richtig, s.bearbeitet),
+      teile: [{ wert: s.lesen, farbe: 'var(--dLesen)' }, { wert: s.ueben, farbe: 'var(--dUeben)' }, { wert: s.spiel, farbe: 'var(--dSpiel)' }, { wert: rest(s), farbe: '#5c5670' }] })),
+      { leer: 'Keine Schüler/innen gewertet.', rechtsBreite: 70 });
+
+  /* Sektoren */
+  const sekL = Array.from(E.sektoren.values()).sort((a, b) => b.personen.size - a.personen.size || b.min - a.min);
+  breite('gSektoren'); $('gSektoren').innerHTML = balken(sekL.map(s => ({ label: s.titel, sub: s.quadrant, rechts: s.personen.size + ' · ' + Math.round(s.min) + ' min',
+    tip: s.titel + (s.quadrant ? ' (' + s.quadrant + ')' : '') + '\n' + s.personen.size + ' Schüler/innen' + (nS ? ' (' + pzT(s.personen.size, nS) + ')' : '') + '\n' + dauer(s.min) + ' aktiv · ' + s.runden + ' Runden',
+    teile: [{ wert: s.personen.size, farbe: 'var(--b)' }] })), { max: Math.max(1, nS), labelBreite: 170, rechtsBreite: 110, zeile: 30, leer: 'Keine Sektoren.' });
+
+  /* Verteilung Quote je Schüler */
+  const klassen = [['0–49 %', 0, 49], ['50–69 %', 50, 69], ['70–84 %', 70, 84], ['85–100 %', 85, 100]];
+  const mitQuote = sch.filter(s => s.bearbeitet > 0);
+  breite('gQuoteVert'); $('gQuoteVert').innerHTML = saeulen(klassen.map(([l, a, b]) => { const n = mitQuote.filter(s => { const q = pz(s.richtig, s.bearbeitet); return q >= a && q <= b; });
+      return { label: l, wert: n.length, tip: l + ': ' + n.length + ' Schüler/innen' + (n.length ? '\n' + n.map(s => s.name).slice(0, 12).join(', ') + (n.length > 12 ? ' …' : '') : '') }; }),
+    { farbe: 'var(--g)', leer: 'Noch keine bearbeiteten Aufgaben.' }) +
+    (sch.length - mitQuote.length ? '<p class="erkl">' + (sch.length - mitQuote.length) + ' Schüler/in(nen) ohne bearbeitete Aufgaben nicht enthalten.</p>' : '');
+
+  /* Themen */
+  const themL = Array.from(E.themen.values()).filter(t => t.aufgaben > 0).sort((a, b) => a.richtig / a.aufgaben - b.richtig / b.aufgaben || b.aufgaben - a.aufgaben);
+  const zeigeSektor = E.sektoren.size > 1;
+  breite('gThemen'); $('gThemen').innerHTML = balken(themL.map(t => { const q = t.richtig / t.aufgaben;
+      return { label: t.name, sub: zeigeSektor ? t.sektor : '', rechts: Math.round(q * 100) + ' %  ·  ' + t.richtig + '/' + t.aufgaben + '  ·  ' + t.personen.size + ' SuS',
+        tip: t.name + ' (' + t.sektor + ')\n' + t.richtig + ' von ' + t.aufgaben + ' richtig = ' + Math.round(q * 100) + ' %\nbearbeitet von ' + t.personen.size + ' Schüler/innen',
+        teile: [{ wert: q * 100, farbe: q < 0.5 ? 'var(--r)' : q < 0.7 ? 'var(--y)' : 'var(--g)' }] }; }),
+    { max: 100, prozent: true, labelBreite: 200, rechtsBreite: 170, zeile: zeigeSektor ? 30 : 22, leer: 'Keine Themenergebnisse.' }) +
+    (themL.length ? legende([['unter 50 %', 'var(--r)'], ['50–69 %', 'var(--y)'], ['ab 70 %', 'var(--g)']]) : '');
+
+  /* Lektionen */
+  const lekL = Array.from(E.lektionen.values());
+  breite('gLektionen'); $('gLektionen').innerHTML = lekL.length ? legende([['gelesen von … Schüler/innen', 'var(--dLesen)']]) + balken(lekL.map(l => ({
+      label: l.titel, sub: zeigeSektor ? l.sektor : '',
+      rechts: l.leser.size + ' · Ø ' + (l.leser.size ? fmt1(l.min / l.leser.size) : 0) + ' min · MC ' + (l.mcV ? l.mcB + '/' + l.mcV : '–'),
+      tip: l.titel + ' (' + l.sektor + ')\nGelesen von ' + l.leser.size + ' Schüler/innen' + (nS ? ' (' + pzT(l.leser.size, nS) + ')' : '') + '\nØ Lesezeit: ' + (l.leser.size ? fmt1(l.min / l.leser.size) : 0) + ' min\nMini-Check: ' + (l.mcV ? l.mcB + ' von ' + l.mcV + ' bestanden' : 'nicht versucht'),
+      teile: [{ wert: l.leser.size, farbe: 'var(--dLesen)' }] })), { max: Math.max(1, nS), labelBreite: 200, rechtsBreite: 190, zeile: zeigeSektor ? 30 : 22 }) : leer('Keine Lektionen geöffnet.');
+
+  /* Runden nach Art */
+  const modL = Array.from(E.modi.entries()).sort((a, b) => b[1].anzahl - a[1].anzahl);
+  breite('gRunden'); $('gRunden').innerHTML = balken(modL.map(([m, o]) => ({ label: MODUS[m] || m, rechts: o.anzahl + (o.abgebrochen ? ' (' + o.abgebrochen + ' abgebr.)' : ''),
+      tip: (MODUS[m] || m) + '\n' + o.anzahl + ' Runden, davon ' + o.abgebrochen + ' abgebrochen\nQuote richtig: ' + pzT(o.richtig, o.bearbeitet),
+      teile: [{ wert: o.anzahl - o.abgebrochen, farbe: 'var(--t)' }, { wert: o.abgebrochen, farbe: 'url(#mAbb)' }] })),
+    { labelBreite: 110, rechtsBreite: 120, defs: schraffur('mAbb', '#99ccff'), leer: 'Keine Runden.' });
+
+  /* Uhrzeit */
+  breite('gUhrzeit'); $('gUhrzeit').innerHTML = saeulen(E.stunden.map((n, i) => ({ label: String(i), wert: n, tip: i + ':00–' + i + ':59 Uhr: ' + n + ' Runden' })), { farbe: 'var(--b)', labelJede: 3, leer: 'Keine Runden.' });
+
+  /* Tage */
+  const tagL = Array.from(E.tage.entries()).sort();
+  const tageVoll = [];
+  if(tagL.length){
+    const d0 = new Date(tagL[0][0] + 'T12:00'), d1 = new Date(tagL[tagL.length - 1][0] + 'T12:00');
+    const spanne = Math.round((d1 - d0) / 864e5);
+    if(spanne <= 60) for(let d = new Date(d0); d <= d1; d.setDate(d.getDate() + 1)){
+      const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      tageVoll.push([k, E.tage.get(k) || 0]);
+    } else tageVoll.push(...tagL);
+  }
+  breite('gTage'); $('gTage').innerHTML = saeulen(tageVoll.map(([k, n]) => { const d = new Date(k + 'T12:00');
+      return { label: d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }), wert: n, tip: d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ': ' + n + ' Zertifikat(e)' }; }),
+    { farbe: 'var(--l)', labelJede: Math.max(1, Math.ceil(tageVoll.length / 14)), leer: 'Kein Datum lesbar.' });
+
+  tabelleSchueler(); tabelleDateien(); detailZeigen();
+}
+function median(a){ if(!a.length) return 0; const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+
+/* ---------- Tabellen ---------- */
+const SPALTEN = [
+  { k: 'name', t: 'Name', l: 1, w: s => s.name.toLocaleLowerCase('de'), f: s => esc(s.name) + (s.veraendert ? ' <span class="st-warn" title="mindestens ein Zertifikat verändert">⚠</span>' : '') },
+  { k: 'zert', t: 'Zertifikate', w: s => s.zert.length, f: s => s.gewertet.length + (s.zert.length > s.gewertet.length ? ' <span class="muted">(' + s.zert.length + ')</span>' : '') },
+  { k: 'aktiv', t: 'Aktiv', w: s => s.aktiv, f: s => { const m = S.ergebnis ? Math.max(1, ...S.ergebnis.schueler.map(x => x.aktiv)) : 1; return '<span class="mini" style="width:' + Math.round(50 * s.aktiv / m) + 'px"></span>' + dauer(s.aktiv); } },
+  { k: 'lesen', t: 'Lesen', w: s => s.lesen, f: s => Math.round(s.lesen) + ' min' },
+  { k: 'ueben', t: 'Üben', w: s => s.ueben, f: s => Math.round(s.ueben) + ' min' },
+  { k: 'spiel', t: 'Spiel', w: s => s.spiel, f: s => Math.round(s.spiel) + ' min', ohneFilter: 1 },
+  { k: 'sektoren', t: 'Sektoren', w: s => s.sektoren.size, f: s => s.sektoren.size },
+  { k: 'gelesen', t: 'Lekt. gelesen', w: s => s.gelesen, f: s => s.gelesen },
+  { k: 'runden', t: 'Runden', w: s => s.runden, f: s => s.runden },
+  { k: 'bearbeitet', t: 'Bearbeitet', w: s => s.bearbeitet, f: s => s.bearbeitet },
+  { k: 'richtig', t: 'Richtig', w: s => s.richtig, f: s => s.richtig },
+  { k: 'quote', t: 'Quote', w: s => s.bearbeitet ? s.richtig / s.bearbeitet : -1, f: s => pzT(s.richtig, s.bearbeitet) },
+  { k: 'mc', t: 'Mini-Checks', w: s => s.mcV ? s.mcB / s.mcV + s.mcB / 1000 : -1, f: s => s.mcV ? s.mcB + '/' + s.mcV : '–' },
+  { k: 'punkte', t: 'Punkte', w: s => s.punkte, f: s => fmt(s.punkte) },
+  { k: 'letzte', t: 'Zuletzt aktiv', w: s => s.letzte || 0, f: s => datumKurz(s.letzte) }
+];
+function tabelleSchueler(){
+  const sp = SPALTEN.filter(c => !(c.ohneFilter && S.sektor));
+  const c = sp.find(x => x.k === S.sort.k) || sp[2];
+  const zeilen = S.ergebnis.schueler.slice().sort((a, b) => { const x = c.w(a), y = c.w(b); return (x < y ? -1 : x > y ? 1 : 0) * S.sort.dir; });
+  $('tabSchueler').innerHTML = '<thead><tr>' + sp.map(x => '<th data-k="' + x.k + '" class="' + (x.l ? 'l ' : '') + (x === c ? 'an' + (S.sort.dir > 0 ? ' auf' : '') : '') + '">' + x.t + '</th>').join('') + '</tr></thead><tbody>' +
+    (zeilen.length ? zeilen.map(s => '<tr data-n="' + esc(normName(s.name)) + '"' + (S.offen === normName(s.name) ? ' class="offen"' : '') + '>' + sp.map(x => '<td' + (x.l ? ' class="l"' : '') + '>' + x.f(s) + '</td>').join('') + '</tr>').join('')
+                   : '<tr><td class="l" colspan="' + sp.length + '">Keine gültigen Zertifikate.</td></tr>') + '</tbody>';
+}
+function tabelleDateien(){
+  const ST = { ok: ['gültig', 'st-ok'], veraendert: ['verändert', 'st-warn'], doppelt: ['doppelt', 'st-info'], fehler: ['nicht lesbar', 'st-err'] };
+  $('tabDateien').innerHTML = '<thead><tr><th class="l">Datei</th><th class="l">Name</th><th class="l">Status</th><th>Erstellt</th><th>Aktiv</th><th class="l">Prüfcode</th><th class="l">Hinweis</th></tr></thead><tbody>' +
+    S.eintraege.map(e => { const d = e.daten || {}, st = ST[e.status];
+      const hinweis = [e.hinweis, e.ueberlappt ? 'Zeitraum überschneidet sich mit ' + e.ueberlappt + ' – nicht zusätzlich gezählt' : ''].filter(Boolean).join('; ');
+      return '<tr><td class="l">' + esc(textKuerzen(e.datei, 60)) + '</td><td class="l">' + esc(d.name || '') + '</td><td class="l ' + st[1] + '">' + st[0] + '</td><td>' + (d.erstellt ? datumKurz(zeitpunkt(d.erstellt)) : '') + '</td><td>' +
+        (d.aktivMin ? zahl(d.aktivMin.gesamt) + ' min' : '') + '</td><td class="l">' + esc(d.pruefcode || '') + '</td><td class="l muted">' + esc(hinweis) + '</td></tr>'; }).join('') + '</tbody>';
+}
+function detailZeigen(){
+  const box = $('detail');
+  const s = S.offen && S.ergebnis.schueler.find(x => normName(x.name) === S.offen);
+  if(!s){ box.innerHTML = ''; return; }
+  let h = '<div class="detail"><h3>' + esc(s.name) + '</h3><p>' + dauer(s.aktiv) + ' aktiv · ' + s.runden + ' Runden · ' + s.richtig + ' von ' + s.bearbeitet + ' richtig (' + pzT(s.richtig, s.bearbeitet) + ')</p>';
+  for(const e of s.gewertet){
+    const v = sicht(e.daten); if(!v) continue; const zr = e.daten.zeitraum || {};
+    h += '<p class="muted">Zertifikat ' + esc(e.datei) + ' · Zeitraum ' + datumKurz(zeitpunkt(zr.von)) + ' – ' + datumKurz(zeitpunkt(zr.bis)) + (e.status === 'veraendert' ? ' · <span class="st-warn">verändert</span>' : '') + '</p>';
+    for(const sk of v.sek){
+      const ss = sk.summen || {}, sa = sk.aktivMin || {};
+      h += '<h3>' + esc(sk.titel || sk.id) + '</h3><p class="muted">' + zahl(sa.gesamt) + ' min aktiv (Lesen ' + zahl(sa.lesen) + ', Üben ' + zahl(sa.ueben) + ') · ' + zahl(ss.runden) + ' Runden · Quote ' + pzT(zahl(ss.richtig), zahl(ss.bearbeitet)) + ' · Rang ' + esc(ss.rang || '–') + '</p>';
+      if((sk.themen || []).length) h += '<div class="tabwrap"><table><thead><tr><th class="l">Thema</th><th>Richtig</th><th>Bearbeitet</th><th>Quote</th></tr></thead><tbody>' +
+        sk.themen.map(t => '<tr><td class="l">' + esc(t.name) + '</td><td>' + zahl(t.richtig) + '</td><td>' + zahl(t.aufgaben) + '</td><td>' + pzT(zahl(t.richtig), zahl(t.aufgaben)) + '</td></tr>').join('') + '</tbody></table></div>';
+      if((sk.lektionen || []).length) h += '<div class="tabwrap"><table><thead><tr><th class="l">Lektion</th><th>Lesezeit</th><th class="l">Mini-Check</th></tr></thead><tbody>' +
+        sk.lektionen.map(l => '<tr><td class="l">' + esc(l.titel) + '</td><td>' + zahl(l.lesenMin) + ' min</td><td class="l ' + (l.miniCheck === 'bestanden' ? 'st-ok' : l.miniCheck ? 'st-warn' : 'muted') + '">' + esc(l.miniCheck || '–') + '</td></tr>').join('') + '</tbody></table></div>';
+      if((sk.runden || []).length) h += '<div class="tabwrap"><table><thead><tr><th class="l">Start</th><th class="l">Art</th><th>Richtig</th><th>Dauer</th><th>Punkte</th><th class="l">Hinweis</th></tr></thead><tbody>' +
+        sk.runden.map(r => '<tr><td class="l">' + datumKurz(zeitpunkt(r.start)) + '</td><td class="l">' + esc((MODUS[r.modus] || r.modus) + (r.detail ? ': ' + r.detail : '')) + '</td><td>' + zahl(r.richtig) + ' / ' + zahl(r.bearbeitet) + (zahl(r.aufgaben) !== zahl(r.bearbeitet) ? ' von ' + zahl(r.aufgaben) : '') + '</td><td>' + zahl(r.dauerMin) + ' min</td><td>' + fmt(zahl(r.punkte)) + '</td><td class="l">' +
+          (r.abgebrochen ? '<span class="st-warn">abgebrochen</span>' : '') + (r.bestanden === true ? '<span class="st-ok">bestanden</span>' : r.bestanden === false ? '<span class="st-warn">nicht bestanden</span>' : '') + '</td></tr>').join('') + '</tbody></table></div>';
+    }
+  }
+  box.innerHTML = h + '</div>';
+}
+
+/* ---------- CSV ---------- */
+function csvSpeichern(){
+  const E = S.ergebnis; if(!E) return;
+  const q = v => { v = v == null ? '' : String(v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const kopf = ['Name', 'Zertifikate gewertet', 'Zertifikate eingegangen', 'Aktiv (min)', 'Lesen (min)', 'Üben (min)', 'Spiel (min)', 'Sektoren', 'Lektionen gelesen', 'Runden', 'Aufgaben', 'Bearbeitet', 'Richtig', 'Quote (%)', 'Mini-Checks bestanden', 'Mini-Checks versucht', 'Punkte', 'Beste Serie', 'Zuletzt aktiv', 'Verändert'];
+  const zeilen = E.schueler.slice().sort((a, b) => a.name.localeCompare(b.name, 'de')).map(s => [s.name, s.gewertet.length, s.zert.length, s.aktiv, s.lesen, s.ueben, s.spiel, s.sektoren.size, s.gelesen, s.runden, s.aufgaben, s.bearbeitet, s.richtig,
+    s.bearbeitet ? pz(s.richtig, s.bearbeitet) : '', s.mcB, s.mcV, s.punkte, s.besteSerie, s.letzte ? new Date(s.letzte).toLocaleString('de-DE') : '', s.veraendert ? 'ja' : '']);
+  const text = '﻿' + [kopf].concat(zeilen).map(z => z.map(q).join(';')).join('\r\n');
+  herunterladen(new Blob([text], { type: 'text/csv;charset=utf-8' }), 'auswertung-schueler' + (S.sektor ? '-' + S.sektor : '') + '-' + heute() + '.csv');
+}
+const heute = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+function herunterladen(blob, name){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+/* ---------- PNG-Export der Grafiken ----------
+   Baut aus Titel, Erklärung, Legenden und der Grafik ein eigenständiges SVG (Farben aufgelöst)
+   und zeichnet es in doppelter Auflösung auf ein Canvas. Alles lokal, nichts wird gesendet. */
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const varsAufloesen = t => t.replace(/var\((--[\w-]+)\)/g, (m, n) => cssVar(n) || '#888888');
+const messCtx = document.createElement('canvas').getContext('2d');
+function textBreite(t, px){ messCtx.font = px + 'px "Helvetica Neue",Arial,sans-serif'; return messCtx.measureText(t).width; }
+function zeilenUmbruch(t, px, max){
+  const z = []; let akt = '';
+  for(const w of String(t).split(/\s+/)){ const neu = akt ? akt + ' ' + w : w; if(akt && textBreite(neu, px) > max){ z.push(akt); akt = w; } else akt = neu; }
+  if(akt) z.push(akt); return z;
+}
+const SVG_STIL = '<style>text{font-family:"Helvetica Neue",Arial,sans-serif;font-size:12px;fill:#e8d6c2}text.dim{fill:#9a8a7a}text.titel{font-family:"Antonio","Oswald","Arial Narrow",Arial,sans-serif;letter-spacing:2px}.hit{fill:transparent}</style>';
+function karteAlsSvg(karte, breiteVorgabe, ohneFuss){
+  const inhalt = karte.querySelector('div[id^="g"]'), ser = new XMLSerializer();
+  const ersteSvg = inhalt.querySelector('svg'), IW = breiteVorgabe || (ersteSvg ? ersteSvg.viewBox.baseVal.width : 640), P = 22, GW = IW + 2 * P;
+  const teile = []; let y = P;
+  const text = (t, x, yy, px, farbe, extra) => teile.push('<text x="' + x + '" y="' + yy + '" style="font-size:' + px + 'px;fill:' + farbe + '"' + (extra || '') + '>' + esc(t) + '</text>');
+  text(karte.querySelector('h3').textContent.toUpperCase(), P, y + 18, 20, cssVar('--t'), ' class="titel"'); y += 30;
+  const erkl = karte.querySelector(':scope > .erkl');
+  if(erkl && erkl.textContent.trim()) for(const z of zeilenUmbruch(erkl.textContent.trim(), 12, IW)){ text(z, P, y + 12, 12, '#b9a58e'); y += 16; }
+  y += 8;
+  for(const el of inhalt.children){
+    if(el.tagName.toLowerCase() === 'svg'){
+      const vb = el.viewBox.baseVal;
+      teile.push('<svg x="' + P + '" y="' + y + '" width="' + vb.width + '" height="' + vb.height + '" viewBox="0 0 ' + vb.width + ' ' + vb.height + '" overflow="visible">' + Array.from(el.childNodes).map(n => ser.serializeToString(n)).join('') + '</svg>');
+      y += vb.height + 10;
+    } else if(el.classList.contains('legende')){
+      let x = P;
+      for(const sp of el.querySelectorAll('span')){
+        const t = sp.textContent.trim(), w = 20 + textBreite(t, 13) + 18;
+        if(x + w > P + IW && x > P){ x = P; y += 20; }
+        teile.push('<rect x="' + x + '" y="' + (y + 2) + '" width="12" height="12" rx="3" fill="' + (sp.querySelector('i').style.background || '#888') + '"/>');
+        text(t, x + 18, y + 13, 13, '#e8d6c2'); x += w;
+      }
+      y += 26;
+    } else if(el.textContent.trim()){
+      for(const z of zeilenUmbruch(el.textContent.trim(), 13, IW)){ text(z, P, y + 13, 13, '#b9a58e'); y += 18; }
+      y += 6;
+    }
+  }
+  const fuss = 'Trainingskonsole · Zertifikats-Auswertung · ' + new Date().toLocaleDateString('de-DE') + (S.sektor ? ' · Sektor: ' + ($('sektorWahl').selectedOptions[0] || {}).textContent : '');
+  if(!ohneFuss){ y += 4; text(fuss, P, y + 11, 11, '#7d6f62'); y += 11; }
+  y += P;
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + GW + '" height="' + y + '" viewBox="0 0 ' + GW + ' ' + y + '">' +
+    SVG_STIL +
+    '<rect width="' + GW + '" height="' + y + '" fill="#07060a"/><rect width="8" height="' + y + '" fill="' + cssVar('--o') + '"/>' + teile.join('') + '</svg>';
+  return { svg: varsAufloesen(svg), w: GW, h: y };
+}
+async function svgAlsPng(svg, w, h, name){
+  const img = new Image();
+  await new Promise((ok, fehler) => { img.onload = ok; img.onerror = () => fehler(new Error('Grafik konnte nicht umgewandelt werden')); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
+  const k = Math.min(2, 30000 / h, Math.sqrt(200e6 / (w * h))), cv = document.createElement('canvas'); cv.width = Math.ceil(w * k); cv.height = Math.ceil(h * k);
+  const ctx = cv.getContext('2d'); ctx.scale(k, k); ctx.drawImage(img, 0, 0, w, h);
+  const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
+  herunterladen(blob, name);
+}
+async function karteAlsPng(karte){
+  const { svg, w, h } = karteAlsSvg(karte);
+  const slug = karte.querySelector('h3').textContent.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  await svgAlsPng(svg, w, h, 'grafik-' + slug + (S.sektor ? '-' + S.sektor : '') + '-' + heute() + '.png');
+}
+/* ---------- Gesamtauswertung als EIN PNG ----------
+   Kennzahlen, alle Grafiken, Schülertabelle, geöffnete Einzelheiten und Dateiliste werden
+   in ein großes SVG gezeichnet (ohne Bibliothek) und dann als ein PNG gespeichert. */
+function kuerzenAuf(t, px, max){
+  if(textBreite(t, px) <= max) return t;
+  while(t.length > 1 && textBreite(t + '…', px) > max) t = t.slice(0, -1);
+  return t + '…';
+}
+function tabelleSvg(tab, x, y, breite, teile){
+  const kopf = Array.from(tab.querySelectorAll('thead th'));
+  const links = kopf.map(th => th.classList.contains('l'));
+  const zeilen = Array.from(tab.querySelectorAll('tbody tr')).map(tr => Array.from(tr.children).map(td => ({ t: td.textContent.replace(/\s+/g, ' ').trim(), farbe: getComputedStyle(td).color, span: td.colSpan > 1 })));
+  const pad = 7;
+  const messen = px => kopf.map((th, i) => Math.max(textBreite(th.textContent.trim(), px), ...zeilen.map(z => z[i] && !z[i].span ? textBreite(z[i].t, px) : 0)) + 2 * pad);
+  let px = 12, ws = messen(px), summe = ws.reduce((a, b) => a + b, 0);
+  while(summe > breite && px > 9){ px -= 0.5; ws = messen(px); summe = ws.reduce((a, b) => a + b, 0); }
+  ws = ws.map(w => w * breite / summe);           // auf volle Breite strecken bzw. stauchen
+  const RH = Math.round(px + 12), xs = []; let xx = x; for(const w of ws){ xs.push(xx); xx += w; }
+  teile.push('<rect x="' + x + '" y="' + y + '" width="' + breite + '" height="' + RH + '" fill="#16121c"/>');
+  kopf.forEach((th, i) => teile.push('<text x="' + (links[i] ? xs[i] + pad : xs[i] + ws[i] - pad) + '" y="' + (y + RH - 6) + '"' + (links[i] ? '' : ' text-anchor="end"') + ' style="font-size:' + px + 'px;font-weight:600;fill:' + cssVar('--l') + '">' + esc(kuerzenAuf(th.textContent.trim(), px, ws[i] - 2 * pad)) + '</text>'));
+  y += RH;
+  for(const z of zeilen){
+    z.forEach((c, i) => {
+      const w = c.span ? breite : ws[i], l = c.span || links[i];
+      teile.push('<text x="' + (l ? xs[i] + pad : xs[i] + w - pad) + '" y="' + (y + RH - 6) + '"' + (l ? '' : ' text-anchor="end"') + ' style="font-size:' + px + 'px;fill:' + c.farbe + '">' + esc(kuerzenAuf(c.t, px, w - 2 * pad)) + '</text>');
+    });
+    y += RH;
+    teile.push('<line x1="' + x + '" x2="' + (x + breite) + '" y1="' + y + '" y2="' + y + '" stroke="#2a2333"/>');
+  }
+  return y;
+}
+async function gesamtPng(){
+  if(!S.ergebnis) return;
+  const VOLL = 1300, HALB = 620, P = 22, GAP = 16, RAND = 30, IB = VOLL + 2 * P, GB = IB + 2 * RAND;
+  const teile = []; let y = RAND;
+  const text = (t, x, yy, px, farbe, extra) => teile.push('<text x="' + x + '" y="' + yy + '" style="font-size:' + px + 'px;fill:' + farbe + '"' + (extra || '') + '>' + esc(t) + '</text>');
+  const ueberschrift = t => { y += 14; text(t.toUpperCase(), RAND, y + 22, 22, cssVar('--l'), ' class="titel"'); y += 38; };
+  $('fortschritt').textContent = 'Gesamtauswertung wird als PNG erstellt …';
+  S.exportW = { voll: VOLL, halb: HALB };
+  try{
+    zeichnen();
+    /* Kopf im Konsolen-Stil */
+    teile.push('<path d="M' + RAND + ' ' + (y + 60) + 'v-38a22 22 0 0 1 22 -22h' + (IB - 22) + 'v14h-' + (IB - 140) + 'a12 12 0 0 0 -12 12v34z" fill="' + cssVar('--l') + '"/>');
+    teile.push('<rect x="' + (GB - RAND - 90) + '" y="' + y + '" width="90" height="14" fill="' + cssVar('--o') + '"/>');
+    text('AUSWERTUNG DER LERNZERTIFIKATE', RAND + 140, y + 48, 32, cssVar('--o'), ' class="titel"');
+    const sek = S.sektor ? ($('sektorWahl').selectedOptions[0] || {}).textContent : 'alle Sektoren';
+    text('Stand ' + new Date().toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) + ' · ' + sek + (S.erwartet ? ' · ' + S.erwartet + ' Zertifikate erwartet' : ''), RAND + 140, y + 72, 14, '#b9a58e');
+    y += 96;
+    /* Hinweise */
+    let x = RAND;
+    for(const tag of $('hinweise').querySelectorAll('.tag')){
+      const cs = getComputedStyle(tag), t = tag.textContent.trim(), w = textBreite(t, 13) + 22;
+      if(x + w > RAND + IB){ x = RAND; y += 30; }
+      teile.push('<rect x="' + x + '" y="' + y + '" width="' + w + '" height="22" rx="11" fill="' + cs.backgroundColor + '"/>');
+      text(t, x + 11, y + 15, 13, cs.color); x += w + 8;
+    }
+    y += 36;
+    /* Kennzahlen */
+    const kpis = Array.from($('kpis').children), SP = 6, KG = 10, KW = (IB - (SP - 1) * KG) / SP, KH = 92;
+    kpis.forEach((k, i) => {
+      const kx = RAND + (i % SP) * (KW + KG), ky = y + Math.floor(i / SP) * (KH + KG);
+      teile.push('<path d="M' + kx + ' ' + ky + 'h' + (KW - 16) + 'a16 16 0 0 1 16 16v' + (KH - 32) + 'a16 16 0 0 1 -16 16h-' + (KW - 16) + 'z" fill="#120c05"/><rect x="' + kx + '" y="' + ky + '" width="8" height="' + KH + '" fill="' + getComputedStyle(k).borderLeftColor + '"/>');
+      text(kuerzenAuf(k.querySelector('.k').textContent.toUpperCase(), 12, KW - 26), kx + 18, ky + 22, 12, cssVar('--l'), ' class="titel"');
+      text(kuerzenAuf(k.querySelector('.w').textContent.replace(/\s+/g, ' ').trim(), 28, KW - 26), kx + 18, ky + 56, 28, cssVar('--p'));
+      text(kuerzenAuf(k.querySelector('.u').textContent.trim(), 12, KW - 26), kx + 18, ky + 78, 12, '#b9a58e');
+    });
+    y += Math.ceil(kpis.length / SP) * (KH + KG) + 6;
+    /* Grafiken im Raster wie auf der Seite */
+    const karten = Array.from(document.querySelectorAll('#ausgabe .karte')).map(k => ({ breit: k.classList.contains('breit'), ...karteAlsSvg(k, k.classList.contains('breit') ? VOLL : HALB, true) }));
+    const reihen = [];
+    for(const k of karten){ const r = reihen[reihen.length - 1]; if(!k.breit && r && r.length === 1 && !r[0].breit) r.push(k); else reihen.push([k]); }
+    for(const r of reihen){
+      const h = Math.max(...r.map(k => k.h));
+      r.forEach((k, i) => {
+        const kx = RAND + i * (k.w + GAP);
+        teile.push('<rect x="' + kx + '" y="' + y + '" width="' + k.w + '" height="' + h + '" fill="#07060a" stroke="#2a2333" stroke-width="2"/>');
+        teile.push(k.svg.replace('<svg ', '<svg x="' + kx + '" y="' + y + '" '));
+      });
+      y += h + GAP;
+    }
+    /* Tabellen */
+    ueberschrift('Schüler/innen');
+    y = tabelleSvg($('tabSchueler'), RAND, y, IB, teile) + 10;
+    const det = $('detail').querySelector('.detail');
+    if(det){
+      const y0 = y; y += 10;
+      for(const el of det.children){
+        if(el.tagName === 'H3'){ y += 8; text(el.textContent.toUpperCase(), RAND + 20, y + 16, 16, cssVar('--t'), ' class="titel"'); y += 26; }
+        else if(el.tagName === 'P'){ const f = getComputedStyle(el).color; for(const z of zeilenUmbruch(el.textContent.trim(), 13, IB - 40)){ text(z, RAND + 20, y + 13, 13, f); y += 18; } y += 4; }
+        else if(el.classList.contains('tabwrap')){ y = tabelleSvg(el.querySelector('table'), RAND + 20, y, IB - 40, teile) + 10; }
+      }
+      teile.push('<rect x="' + RAND + '" y="' + y0 + '" width="6" height="' + (y - y0) + '" fill="' + cssVar('--o') + '"/>');
+      y += 6;
+    }
+    ueberschrift('Dateien');
+    y = tabelleSvg($('tabDateien'), RAND, y, IB, teile) + 14;
+    for(const z of zeilenUmbruch(document.querySelector('footer.fuss').textContent.trim(), 11, IB)){ text(z, RAND, y + 11, 11, '#7d6f62'); y += 15; }
+    y += RAND;
+  } finally { S.exportW = null; zeichnen(); }
+  const svg = varsAufloesen('<svg xmlns="http://www.w3.org/2000/svg" width="' + GB + '" height="' + y + '" viewBox="0 0 ' + GB + ' ' + y + '">' + SVG_STIL +
+    '<rect width="' + GB + '" height="' + y + '" fill="#000"/>' + teile.join('') + '</svg>');
+  await svgAlsPng(svg, GB, y, 'auswertung-gesamt' + (S.sektor ? '-' + S.sektor : '') + '-' + heute() + '.png');
+  $('fortschritt').textContent = 'Gesamtauswertung als PNG gespeichert.';
+}
+
+/* ---------- Bedienung ---------- */
+const drop = $('drop');
+['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', async e => {
+  const items = e.dataTransfer.items, dateien = [];
+  if(items && items.length && items[0].webkitGetAsEntry){
+    const eintraege = Array.from(items).map(i => i.webkitGetAsEntry()).filter(Boolean);
+    const lies = ent => new Promise(res => {
+      if(ent.isFile) ent.file(f => { dateien.push(f); res(); }, () => res());
+      else if(ent.isDirectory){ const r = ent.createReader(), alle = []; const weiter = () => r.readEntries(async es => { if(!es.length){ for(const x of alle) await lies(x); res(); } else { alle.push(...es); weiter(); } }, () => res()); weiter(); }
+      else res();
+    });
+    for(const ent of eintraege) await lies(ent);
+  } else dateien.push(...e.dataTransfer.files);
+  dateienLesen(dateien);
+});
+// Dateien außerhalb der Fläche fallen lassen: nicht im Browser öffnen
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => e.preventDefault());
+drop.addEventListener('click', e => { if(e.target === drop || !e.target.closest('button')) $('inDateien').click(); });
+drop.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); $('inDateien').click(); } });
+$('btnDateien').addEventListener('click', e => { e.stopPropagation(); $('inDateien').click(); });
+$('btnOrdner').addEventListener('click', e => { e.stopPropagation(); $('inOrdner').click(); });
+$('inDateien').addEventListener('change', e => { dateienLesen(e.target.files); e.target.value = ''; });
+$('inOrdner').addEventListener('change', e => { dateienLesen(e.target.files); e.target.value = ''; });
+
+const SPEICHER = 'tk_auswertung_erwartet';
+try{ const v = Number(new URLSearchParams(location.search).get('erwartet') || localStorage.getItem(SPEICHER)); if(v > 0){ S.erwartet = v; $('erwartet').value = v; } }catch(e){}
+$('erwartet').addEventListener('input', e => { S.erwartet = Math.max(0, Math.floor(Number(e.target.value) || 0)); try{ localStorage.setItem(SPEICHER, S.erwartet || ''); }catch(err){} zeichnen(); });
+$('sektorWahl').addEventListener('change', e => { S.sektor = e.target.value; zeichnen(); });
+$('mitVeraendert').addEventListener('change', e => { S.mitVeraendert = e.target.checked; zeichnen(); });
+$('tabSchueler').addEventListener('click', e => {
+  const th = e.target.closest('th');
+  if(th){ const k = th.dataset.k; S.sort = { k, dir: S.sort.k === k ? -S.sort.dir : (k === 'name' ? 1 : -1) }; tabelleSchueler(); return; }
+  const tr = e.target.closest('tr[data-n]');
+  if(tr){ S.offen = S.offen === tr.dataset.n ? null : tr.dataset.n; tabelleSchueler(); detailZeigen(); if(S.offen) $('detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+});
+$('sbCsv').addEventListener('click', csvSpeichern);
+$('sbPng').addEventListener('click', () => gesamtPng().catch(err => { $('fortschritt').textContent = 'PNG-Export fehlgeschlagen: ' + err.message; }));
+document.querySelectorAll('#ausgabe .karte').forEach(k => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'pngknopf nodruck'; b.textContent = 'PNG'; b.title = 'Diese Grafik als PNG speichern';
+  b.addEventListener('click', () => karteAlsPng(k).catch(err => { $('fortschritt').textContent = 'PNG-Export fehlgeschlagen: ' + err.message; }));
+  k.appendChild(b);
+});
+$('sbDruck').addEventListener('click', () => window.print());
+$('sbLeeren').addEventListener('click', () => { S.eintraege = []; S.offen = null; S.sektor = ''; $('fortschritt').textContent = 'Alle Zertifikate entfernt.'; zeichnen(); });
+
+/* Tooltip */
+const tip = $('tip');
+document.addEventListener('mousemove', e => {
+  const el = e.target.closest && e.target.closest('[data-tip]');
+  if(!el){ tip.style.display = 'none'; return; }
+  tip.textContent = el.getAttribute('data-tip'); tip.style.display = 'block';
+  const r = tip.getBoundingClientRect();
+  tip.style.left = Math.min(window.innerWidth - r.width - 8, e.clientX + 14) + 'px';
+  tip.style.top = Math.min(window.innerHeight - r.height - 8, e.clientY + 14) + 'px';
+});
+let rT; window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { if(S.eintraege.length) zeichnen(); }, 200); });
+window.addEventListener('beforeunload', e => { if(S.eintraege.length){ e.preventDefault(); e.returnValue = ''; } });
+zeichnen();
+</script>
+</body>
+</html>

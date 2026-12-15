@@ -20,7 +20,7 @@ let S = null, POOL = [], LESSONS = [], CATS = {}, CATCOL = {}, COMP = {}, COMP_T
    ===================================================================== */
 const Konsole = {
   quadranten: [], sektoren: {}, fehler: [], _letzter: null,
-  verzeichnis(v){ (v.quadranten || []).forEach(q => this.quadrant(q)); if(v.zertifikat) this.zertifikat = v.zertifikat; },
+  verzeichnis(v){ (v.quadranten || []).forEach(q => this.quadrant(q)); if(v.zertifikat) this.zertifikat = v.zertifikat; if(v.test) this.test = v.test; },
   quadrant(q){
     let ex = this.quadranten.find(x => x.id === q.id);
     if(!ex){ ex = {id:q.id, name:q.name || q.id.charAt(0).toUpperCase() + q.id.slice(1), farbe:q.farbe, beschreibung:q.beschreibung || '', sektoren:[]}; this.quadranten.push(ex); }
@@ -660,6 +660,7 @@ function openLesson(id){
   $('lesPrev').disabled = n === 0;
   $('lesNext').disabled = n === LESSONS.length - 1;
   $('lesTrainN').textContent = POOL.filter(q => q.c === catOf(l)).length;
+  if($('lesTest')) $('lesTest').style.display = Konsole.test && Konsole.test.knopf === false ? 'none' : '';   // Test als PDF (test.js)
   show('scrLesson');
 }
 

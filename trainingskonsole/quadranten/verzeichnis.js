@@ -15,6 +15,8 @@
 Konsole.verzeichnis({
   // Zertifikat: optionale Adresse, die beim Knopf „Per Mail versenden“ als Empfänger eingetragen wird
   zertifikat: { mail: '' },
+  // Test als PDF: Knopf „Test erstellen“ in den Lektionen (für Lehrkräfte). false blendet ihn aus, z. B. auf Schülergeräten.
+  test: { knopf: true },
   quadranten: [
     {
       id: 'informatik',

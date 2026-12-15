@@ -62,6 +62,23 @@
   .zform label.zl{display:flex;flex-direction:column;gap:4px;color:var(--l);text-transform:uppercase;letter-spacing:1.5px;font-size:14px;max-width:420px;margin:0 0 14px}
   .zform input#zName{background:#0d0d18;color:var(--p);border:3px solid var(--l);border-radius:0 18px 18px 0;padding:8px 12px;font:18px "Helvetica Neue",Arial,sans-serif}
   .zform input#zName:focus{outline:none;border-color:var(--o)}
+  /* Test als PDF */
+  .tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 18px;max-width:880px}
+  .tgrid label.zl{max-width:none}
+  .tgrid label.tbreit{grid-column:1/-1}
+  #tFormate,#scrTest .ck{max-width:880px}
+  .tgrid input{background:#0d0d18;color:var(--p);border:3px solid var(--l);border-radius:0 18px 18px 0;padding:8px 12px;font:17px "Helvetica Neue",Arial,sans-serif;width:100%;box-sizing:border-box}
+  .tgrid input:focus{outline:none;border-color:var(--o)}
+  .tgrid .tzeile{display:flex;gap:10px;align-items:center;text-transform:none;letter-spacing:0}
+  .tgrid input#tAnz{width:90px}
+  .tauf{display:flex;gap:10px;align-items:center;background:#12121c;border-radius:0 18px 18px 0;padding:6px 12px;margin-bottom:5px;font-family:"Helvetica Neue",Arial,sans-serif;font-stretch:normal;font-size:14.5px;color:var(--p);max-width:880px}
+  .tauf .tnr{flex:0 0 26px;color:var(--o);font-weight:600}
+  .tauf .ttx{flex:1;min-width:0}
+  .tauf .ttx b{color:var(--t);font-weight:500;margin-right:6px}
+  #tBlatt{display:flex;flex-direction:column;gap:16px;max-width:820px}
+  #tBlatt figure{margin:0}
+  #tBlatt img{width:100%;height:auto;display:block;box-shadow:0 0 0 3px var(--l)}
+  #tBlatt figcaption{color:var(--t);text-transform:uppercase;letter-spacing:1.5px;font-size:13px;margin-top:6px}
   #zBlatt{margin:6px 0 18px;display:flex;flex-direction:column;gap:14px;max-width:820px}
   #zBlatt img{width:100%;height:auto;display:block;border-radius:0 0 0 30px;box-shadow:0 0 0 3px var(--l)}
   .zsek{margin:12px 0 4px;color:var(--t);text-transform:uppercase;letter-spacing:1.5px;font-size:14px}
@@ -470,6 +487,42 @@
       <div class="row"><button class="pill b" id="arBack">Zum Briefing</button></div>
     </section>
 
+    <!-- Test als PDF (test.js) -->
+    <section class="screen" id="scrTest">
+      <p class="kicker">Test erstellen · für Lehrkräfte</p>
+      <h2 id="tHead">Test</h2>
+      <div class="zform" id="tForm">
+        <p>Aus den Aufgaben zum Thema dieser Lektion wird ein Testbogen zusammengestellt. Jede Aufgabe zählt <b>3 BE</b>. Du erhältst zwei PDFs (A4): den <b>Testbogen</b> mit Feldern für Name, Klasse und Datum sowie Bewertung und Unterschrift der Eltern, und die <b>Lösungen</b> mit Erwartungshorizont. Beide tragen dieselbe Test-Nr.</p>
+        <div class="tgrid">
+          <label class="zl">Anzahl Aufgaben <span class="tzeile"><input id="tAnz" type="number" min="1" value="8"> <span id="tMax" class="muted"></span></span></label>
+          <label class="zl">Überschrift <input id="tTitel" maxlength="80"></label>
+          <label class="zl">Bearbeitungszeit (optional) <input id="tZeit" maxlength="30" placeholder="z. B. 30 Minuten"></label>
+          <label class="zl tbreit">Hinweis auf dem Testbogen <input id="tHinweisText" maxlength="200" value="Bearbeite alle Aufgaben direkt auf diesem Blatt. Bei Auswahlaufgaben ist genau eine Antwort richtig."></label>
+        </div>
+        <h3>Aufgabenformate</h3>
+        <div id="tFormate"></div>
+        <label class="ck"><input type="checkbox" id="tBegr" checked><span>Bei Auswahl-, Wahr/falsch- und Zeilen-Aufgaben eine kurze Begründung verlangen (1 BE Antwort + 2 BE Begründung)</span></label>
+        <h3 style="margin-top:16px">Aufgaben · <span id="tBE"></span></h3>
+        <p class="muted">Reihenfolge: erst kurze, dann längere Formate. Einzelne Aufgaben lassen sich gegen eine andere desselben Formats tauschen.</p>
+        <div id="tListe"></div>
+        <div class="row" style="margin-top:16px">
+          <button class="pill" id="tErstellen">PDFs erstellen</button>
+          <button class="pill t" id="tNeu">Neu auslosen</button>
+          <button class="pill l" id="tZurueck">Zurück zur Lektion</button>
+        </div>
+      </div>
+      <div id="tAnsicht" style="display:none">
+        <div class="row" style="margin-bottom:12px">
+          <button class="pill" id="tLadenT">Testbogen (PDF)</button>
+          <button class="pill y" id="tLadenL">Lösungen (PDF)</button>
+          <button class="pill l" id="tAendern">Ändern</button>
+          <button class="pill b" id="tZurueck2">Zurück zur Lektion</button>
+        </div>
+        <div id="tBlatt"></div>
+      </div>
+      <p class="muted" id="tInfo" aria-live="polite" style="margin-top:14px"></p>
+    </section>
+
     <!-- Lektion -->
     <section class="screen lesson" id="scrLesson">
       <h1 id="lesHead">Lektion</h1>
@@ -478,6 +531,7 @@
       <div class="lnav">
         <button class="pill" id="lesCheck">Mini-Check (3 Aufgaben, auf Zeit)</button>
         <button class="pill t" id="lesTrain">Themen-Training (8 aus <span id="lesTrainN">–</span>, auf Zeit)</button>
+        <button class="pill y" id="lesTest" title="Testbogen und Lösungen als PDF (für Lehrkräfte)">Test erstellen (PDF)</button>
         <span class="sp"></span>
         <button class="pill l" id="lesPrev">Zurück</button>
         <button class="pill l" id="lesNext">Weiter</button>
@@ -568,5 +622,6 @@
 
 <script src="konsole.js"></script>
 <script src="zertifikat.js"></script>
+<script src="test.js"></script>
 </body>
 </html>
