@@ -223,7 +223,7 @@
         <div class="karte"><h3>Quote richtig je Schüler/in</h3><p class="erkl">Anteil richtiger unter den bearbeiteten Aufgaben, gruppiert</p><div id="gQuoteVert"></div></div>
         <div class="karte breit"><h3>Ergebnisse nach Themen</h3><p class="erkl">Quote richtig über alle Schüler/innen, schwächste Themen zuerst. Rechts: richtig / bearbeitet und Zahl der Schüler/innen.</p><div id="gThemen"></div></div>
         <div class="karte breit"><h3>Lektionen</h3><p class="erkl">Wie viele gelesen haben, Ø Lesezeit der Lesenden und Mini-Checks (bestanden / versucht)</p><div id="gLektionen"></div></div>
-        <div class="karte"><h3>Runden nach Art</h3><p class="erkl">Anzahl Runden, davon abgebrochen (schraffiert)</p><div id="gRunden"></div></div>
+        <div class="karte"><h3>Runden nach Art</h3><p class="erkl">Anzahl Runden, davon abgebrochen (schraffiert); „o. Zeit“ = ohne Zeitdruck gespielt</p><div id="gRunden"></div></div>
         <div class="karte"><h3>Wann geübt wurde</h3><p class="erkl">Rundenstarts nach Uhrzeit (Ortszeit dieses Rechners)</p><div id="gUhrzeit"></div></div>
         <div class="karte breit"><h3>Eingang nach Tag</h3><p class="erkl">Erstellungsdatum der eingegangenen Zertifikate</p><div id="gTage"></div></div>
       </div>
@@ -437,13 +437,13 @@ function auswerten(){
   const schueler = [];
   for(const p of personen.values()){
     const s = { name: p.name, zert: p.zert, gewertet: p.gewertet, aktiv: 0, lesen: 0, ueben: 0, spiel: 0, runden: 0, aufgaben: 0, bearbeitet: 0, richtig: 0, punkte: 0,
-      besteSerie: 0, mcB: 0, mcV: 0, gelesen: 0, sektoren: new Set(), letzte: null, veraendert: p.zert.some(e => e.status === 'veraendert') };
+      besteSerie: 0, mcB: 0, mcV: 0, gelesen: 0, ohneZeit: 0, sektoren: new Set(), letzte: null, veraendert: p.zert.some(e => e.status === 'veraendert') };
     for(const e of p.gewertet){
       const v = sicht(e.daten); if(!v) continue;
       s.aktiv += v.zeit.gesamt; s.lesen += v.zeit.lesen; s.ueben += v.zeit.ueben; s.spiel += v.zeit.spiel;
       for(const k of ['runden', 'aufgaben', 'bearbeitet', 'richtig', 'punkte', 'mcB', 'mcV', 'gelesen']) s[k] += v[k];
       s.besteSerie = Math.max(s.besteSerie, v.besteSerie);
-      v.sek.forEach(x => s.sektoren.add(x.id));
+      v.sek.forEach(x => { s.sektoren.add(x.id); (x.runden || []).forEach(r => { if(r.ohneZeitdruck) s.ohneZeit++; }); });
       const t = zeitpunkt((e.daten.zeitraum || {}).bis) || zeitpunkt(e.daten.erstellt);
       if(t && (!s.letzte || t > s.letzte)) s.letzte = t;
       s.hat = true;
@@ -474,8 +474,8 @@ function auswerten(){
       }
       for(const r of (sk.runden || [])){
         const m = r.modus || 'sonstige';
-        if(!modi.has(m)) modi.set(m, { anzahl: 0, abgebrochen: 0, richtig: 0, bearbeitet: 0 });
-        const mo = modi.get(m); mo.anzahl++; if(r.abgebrochen) mo.abgebrochen++; mo.richtig += zahl(r.richtig); mo.bearbeitet += zahl(r.bearbeitet);
+        if(!modi.has(m)) modi.set(m, { anzahl: 0, abgebrochen: 0, ohneZeit: 0, richtig: 0, bearbeitet: 0 });
+        const mo = modi.get(m); mo.anzahl++; if(r.abgebrochen) mo.abgebrochen++; if(r.ohneZeitdruck) mo.ohneZeit++; mo.richtig += zahl(r.richtig); mo.bearbeitet += zahl(r.bearbeitet);
         const t = zeitpunkt(r.start); if(t != null) stunden[new Date(t).getHours()]++;
       }
     }
@@ -679,8 +679,8 @@ function zeichnen(){
 
   /* Runden nach Art */
   const modL = Array.from(E.modi.entries()).sort((a, b) => b[1].anzahl - a[1].anzahl);
-  breite('gRunden'); $('gRunden').innerHTML = balken(modL.map(([m, o]) => ({ label: MODUS[m] || m, rechts: o.anzahl + (o.abgebrochen ? ' (' + o.abgebrochen + ' abgebr.)' : ''),
-      tip: (MODUS[m] || m) + '\n' + o.anzahl + ' Runden, davon ' + o.abgebrochen + ' abgebrochen\nQuote richtig: ' + pzT(o.richtig, o.bearbeitet),
+  breite('gRunden'); $('gRunden').innerHTML = balken(modL.map(([m, o]) => ({ label: MODUS[m] || m, rechts: o.anzahl + (o.abgebrochen ? ' (' + o.abgebrochen + ' abgebr.)' : '') + (o.ohneZeit ? ' · ' + o.ohneZeit + ' o. Zeit' : ''),
+      tip: (MODUS[m] || m) + '\n' + o.anzahl + ' Runden, davon ' + o.abgebrochen + ' abgebrochen' + (o.ohneZeit ? ', ' + o.ohneZeit + ' ohne Zeitdruck' : '') + '\nQuote richtig: ' + pzT(o.richtig, o.bearbeitet),
       teile: [{ wert: o.anzahl - o.abgebrochen, farbe: 'var(--t)' }, { wert: o.abgebrochen, farbe: 'url(#mAbb)' }] })),
     { labelBreite: 110, rechtsBreite: 120, defs: schraffur('mAbb', '#99ccff'), leer: 'Keine Runden.' });
 
@@ -721,6 +721,7 @@ const SPALTEN = [
   { k: 'richtig', t: 'Richtig', w: s => s.richtig, f: s => s.richtig },
   { k: 'quote', t: 'Quote', w: s => s.bearbeitet ? s.richtig / s.bearbeitet : -1, f: s => pzT(s.richtig, s.bearbeitet) },
   { k: 'mc', t: 'Mini-Checks', w: s => s.mcV ? s.mcB / s.mcV + s.mcB / 1000 : -1, f: s => s.mcV ? s.mcB + '/' + s.mcV : '–' },
+  { k: 'ohneZeit', t: 'Ohne Zeitdruck', w: s => s.ohneZeit, f: s => s.ohneZeit ? s.ohneZeit + '/' + s.runden : '–' },
   { k: 'punkte', t: 'Punkte', w: s => s.punkte, f: s => fmt(s.punkte) },
   { k: 'letzte', t: 'Zuletzt aktiv', w: s => s.letzte || 0, f: s => datumKurz(s.letzte) }
 ];
@@ -757,7 +758,7 @@ function detailZeigen(){
         sk.lektionen.map(l => '<tr><td class="l">' + esc(l.titel) + '</td><td>' + zahl(l.lesenMin) + ' min</td><td class="l ' + (l.miniCheck === 'bestanden' ? 'st-ok' : l.miniCheck ? 'st-warn' : 'muted') + '">' + esc(l.miniCheck || '–') + '</td></tr>').join('') + '</tbody></table></div>';
       if((sk.runden || []).length) h += '<div class="tabwrap"><table><thead><tr><th class="l">Start</th><th class="l">Art</th><th>Richtig</th><th>Dauer</th><th>Punkte</th><th class="l">Hinweis</th></tr></thead><tbody>' +
         sk.runden.map(r => '<tr><td class="l">' + datumKurz(zeitpunkt(r.start)) + '</td><td class="l">' + esc((MODUS[r.modus] || r.modus) + (r.detail ? ': ' + r.detail : '')) + '</td><td>' + zahl(r.richtig) + ' / ' + zahl(r.bearbeitet) + (zahl(r.aufgaben) !== zahl(r.bearbeitet) ? ' von ' + zahl(r.aufgaben) : '') + '</td><td>' + zahl(r.dauerMin) + ' min</td><td>' + fmt(zahl(r.punkte)) + '</td><td class="l">' +
-          (r.abgebrochen ? '<span class="st-warn">abgebrochen</span>' : '') + (r.bestanden === true ? '<span class="st-ok">bestanden</span>' : r.bestanden === false ? '<span class="st-warn">nicht bestanden</span>' : '') + '</td></tr>').join('') + '</tbody></table></div>';
+          (r.abgebrochen ? '<span class="st-warn">abgebrochen</span> ' : '') + (r.ohneZeitdruck ? '<span class="st-info">ohne Zeitdruck</span> ' : '') + (r.bestanden === true ? '<span class="st-ok">bestanden</span>' : r.bestanden === false ? '<span class="st-warn">nicht bestanden</span>' : '') + '</td></tr>').join('') + '</tbody></table></div>';
     }
   }
   box.innerHTML = h + '</div>';
@@ -767,8 +768,8 @@ function detailZeigen(){
 function csvSpeichern(){
   const E = S.ergebnis; if(!E) return;
   const q = v => { v = v == null ? '' : String(v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-  const kopf = ['Name', 'Zertifikate gewertet', 'Zertifikate eingegangen', 'Aktiv (min)', 'Lesen (min)', 'Üben (min)', 'Spiel (min)', 'Sektoren', 'Lektionen gelesen', 'Runden', 'Aufgaben', 'Bearbeitet', 'Richtig', 'Quote (%)', 'Mini-Checks bestanden', 'Mini-Checks versucht', 'Punkte', 'Beste Serie', 'Zuletzt aktiv', 'Verändert'];
-  const zeilen = E.schueler.slice().sort((a, b) => a.name.localeCompare(b.name, 'de')).map(s => [s.name, s.gewertet.length, s.zert.length, s.aktiv, s.lesen, s.ueben, s.spiel, s.sektoren.size, s.gelesen, s.runden, s.aufgaben, s.bearbeitet, s.richtig,
+  const kopf = ['Name', 'Zertifikate gewertet', 'Zertifikate eingegangen', 'Aktiv (min)', 'Lesen (min)', 'Üben (min)', 'Spiel (min)', 'Sektoren', 'Lektionen gelesen', 'Runden', 'Runden ohne Zeitdruck', 'Aufgaben', 'Bearbeitet', 'Richtig', 'Quote (%)', 'Mini-Checks bestanden', 'Mini-Checks versucht', 'Punkte', 'Beste Serie', 'Zuletzt aktiv', 'Verändert'];
+  const zeilen = E.schueler.slice().sort((a, b) => a.name.localeCompare(b.name, 'de')).map(s => [s.name, s.gewertet.length, s.zert.length, s.aktiv, s.lesen, s.ueben, s.spiel, s.sektoren.size, s.gelesen, s.runden, s.ohneZeit, s.aufgaben, s.bearbeitet, s.richtig,
     s.bearbeitet ? pz(s.richtig, s.bearbeitet) : '', s.mcB, s.mcV, s.punkte, s.besteSerie, s.letzte ? new Date(s.letzte).toLocaleString('de-DE') : '', s.veraendert ? 'ja' : '']);
   const text = '﻿' + [kopf].concat(zeilen).map(z => z.map(q).join(';')).join('\r\n');
   herunterladen(new Blob([text], { type: 'text/csv;charset=utf-8' }), 'auswertung-schueler' + (S.sektor ? '-' + S.sektor : '') + '-' + heute() + '.csv');

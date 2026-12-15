@@ -382,7 +382,7 @@
   .dlg .box.gefahr{border-color:var(--r)}
   .dlg .box.gefahr h2{color:var(--r)}
   #loeschDlg ul{font-family:"Helvetica Neue",Arial,sans-serif;font-stretch:normal;color:#ddd;padding-left:20px}
-  body.ohne-test #lesTest,body.ohne-fehler #btnMelden,body.ohne-fehler .melde,body.ohne-export #optExport,body.ohne-auswertung #optAuswertung{display:none!important}
+  body.ohne-test #lesTest,body.ohne-fehler #btnMelden,body.ohne-fehler .melde,body.ohne-zeit .mitzeit,body:not(.ohne-zeit) .ohnezeit,body.ohne-zeit #jTime,body.ohne-export #optExport,body.ohne-auswertung #optAuswertung{display:none!important}
   a.pill{display:inline-block;text-decoration:none}
 
   /* ---------- Pakete, Abitur-Schnipsel, Operatoren, Fehler melden, Export (TK-1.1) ---------- */
@@ -494,11 +494,11 @@
         </button>
         <button class="mode" data-mode="einsatz">
           <h3>Einsatz</h3>
-          <p>30 Sekunden pro Aufgabe, Zeitbonus, 3 Schilde. Bei jedem Fehler fällt ein Schild aus. Jede richtige Antwort lädt 10 Scan-Energie auf.</p>
+          <p><span class="mitzeit">30 Sekunden pro Aufgabe, Zeitbonus, </span><span class="ohnezeit">Ohne Zeitdruck (Optionen), </span>3 Schilde. Bei jedem Fehler fällt ein Schild aus. Jede richtige Antwort lädt 10 Scan-Energie auf.</p>
         </button>
         <button class="mode" data-mode="duell">
           <h3>Duell</h3>
-          <p>Zwei Personen an einem Gerät: abwechselnd je eine Aufgabe, 12 Aufgaben insgesamt, mit Zeitbonus. Wer mehr Punkte hat, gewinnt.</p>
+          <p>Zwei Personen an einem Gerät: abwechselnd je eine Aufgabe, 12 Aufgaben insgesamt<span class="mitzeit">, mit Zeitbonus</span><span class="ohnezeit">, ohne Zeitdruck</span>. Wer mehr Punkte hat, gewinnt.</p>
         </button>
       </div>
       <div class="duel-setup" id="duelSetup" style="display:none">
@@ -507,7 +507,7 @@
       </div>
 
       <h3>Spielregeln</h3>
-      <p class="muted">Richtige Antwort: 100 Punkte. Serien-Multiplikator: ab 3 richtigen in Folge ×1,5, ab 5 ×2. Im Einsatz gibt es bis zu 50 Bonuspunkte für schnelle Antworten. Joker: <b>Analyse</b> blendet zwei falsche Antworten aus (2×), <b>Zeitstopp</b> hält die Zeit an (1×). Tastatur: <span class="kbd">1</span>–<span class="kbd">5</span> wählen, <span class="kbd">Enter</span> weiter.</p>
+      <p class="muted">Richtige Antwort: 100 Punkte. Serien-Multiplikator: ab 3 richtigen in Folge ×1,5, ab 5 ×2. <span class="mitzeit">Im Einsatz gibt es bis zu 50 Bonuspunkte für schnelle Antworten. </span>Joker: <b>Analyse</b> blendet zwei falsche Antworten aus (2×)<span class="mitzeit">, <b>Zeitstopp</b> hält die Zeit an (1×)</span>. Tastatur: <span class="kbd">1</span>–<span class="kbd">5</span> wählen, <span class="kbd">Enter</span> weiter.</p>
       <p id="hsLine" class="muted"></p>
       <p class="muted" id="verLine">Version JS-09.5</p>
       <div class="row" style="margin-top:16px">
@@ -599,8 +599,8 @@
       <span class="lstate" id="lesState">Offen</span>
       <div id="lesBody"></div>
       <div class="lnav">
-        <button class="pill" id="lesCheck">Mini-Check (3 Aufgaben, auf Zeit)</button>
-        <button class="pill t" id="lesTrain">Themen-Training (8 aus <span id="lesTrainN">–</span>, auf Zeit)</button>
+        <button class="pill" id="lesCheck">Mini-Check (3 Aufgaben<span class="mitzeit">, auf Zeit</span>)</button>
+        <button class="pill t" id="lesTrain">Themen-Training (8 aus <span id="lesTrainN">–</span><span class="mitzeit">, auf Zeit</span>)</button>
         <button class="pill y" id="lesTest" title="Testbogen und Lösungen als PDF (für Lehrkräfte)">Test erstellen (PDF)</button>
         <span class="sp"></span>
         <button class="pill l" id="lesPrev">Zurück</button>
@@ -686,6 +686,12 @@
           <label class="zl">Dein Name (freiwillig)<input id="optFehlerName" maxlength="60" autocomplete="off"></label>
         </div>
         <div class="row"><button class="pill t" id="optFehlerAlle">Gesammelte Meldungen herunterladen</button><button class="mini" id="optFehlerLeer">Liste leeren</button></div>
+      </div>
+
+      <div class="osek">
+        <h3>Spielweise</h3>
+        <label class="ck"><input type="checkbox" id="optOhneZeit"><span>Ohne Zeitdruck spielen – gilt für alle Aufgabenformate in Einsatz, Duell, Mini-Check und Themen-Training</span></label>
+        <p class="muted sm">Dann läuft keine Uhr ab: kein Zeitlimit, kein Zeitbonus (bis zu 50 Punkte je Aufgabe entfallen) und kein Zeitstopp-Joker. Schilde, Serien und Scan-Energie bleiben. Die Einstellung gilt ab der nächsten Runde und nur in diesem Browser.</p>
       </div>
 
       <div class="osek">

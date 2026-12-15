@@ -17,7 +17,8 @@
      - Trainingssession löschen: alle Daten der Konsole in diesem Browser
        (localStorage tk_* und alte js07_*, sessionStorage, optional die
        gespeicherten Pakete in IndexedDB) – mit Sicherheitsabfrage.
-   Gespeichert in localStorage tk_optionen = {test, fehler, export, auswertung} (true/false).
+   Gespeichert in localStorage tk_optionen = {test, fehler, export, auswertung, ohneZeit} (true/false)
+   Ohne Zeitdruck: tk_optionen.ohneZeit; verzeichnis.js „zeitdruck: false“ erzwingt es für alle..
    ===================================================================== */
 const OPT = {
   KEY: 'tk_optionen',
@@ -30,7 +31,9 @@ const OPT = {
   gesperrt(k){ const a = this.admin(k); return !!(a && a.knopf === false); },
   an(k){ if(this.gesperrt(k)) return false; const o = store(this.KEY) || {}; return o[k] !== false; },
   setzen(k, v){ const o = store(this.KEY) || {}; o[k] = !!v; store(this.KEY, o); this.anwenden(); },
-  anwenden(){ ['test', 'fehler', 'export', 'auswertung'].forEach(k => document.body.classList.toggle('ohne-' + k, !this.an(k))); },
+  anwenden(){ ['test', 'fehler', 'export', 'auswertung'].forEach(k => document.body.classList.toggle('ohne-' + k, !this.an(k))); document.body.classList.toggle('ohne-zeit', this.ohneZeit()); },
+  // Ohne Zeitdruck: konsole.js übernimmt den Wert beim Rundenstart (G.ohneZeit) → timed() false: kein Limit, kein Zeitbonus, kein Zeitstopp
+  ohneZeit(){ const a = Konsole.zeitdruck; if(a === false) return true; return (store(this.KEY) || {}).ohneZeit === true; },
 
   /* ---------- Vorinstallierte Pakete ---------- */
   vorinst: null,          // Liste aus pakete/vorinstalliert.js (null = noch nicht gelesen)
@@ -116,6 +119,8 @@ const OPT = {
     const nf = (store('tk_fehler') || []).length;
     $('optFehlerAlle').disabled = !nf;
     $('optFehlerAlle').textContent = nf ? 'Gesammelte Meldungen herunterladen (' + nf + ')' : 'Noch keine Meldungen gesammelt';
+    // Spielweise
+    $('optOhneZeit').checked = this.ohneZeit(); $('optOhneZeit').disabled = Konsole.zeitdruck === false;
     // Knöpfe
     const namen = { test: 'Knopf „Test erstellen (PDF)“ in den Lektionen', fehler: 'Knopf „Fehler melden“ bei jeder Aufgabe', export: 'Bereich „Export für Moodle“ hier in den Optionen', auswertung: 'Bereich „Zertifikate auswerten“ hier in den Optionen' };
     $('optKnoepfe').innerHTML = Object.keys(namen).map(k => '<label class="ck"><input type="checkbox" data-opt="' + k + '"' + (this.an(k) ? ' checked' : '') + (this.gesperrt(k) ? ' disabled' : '') + '><span>' + esc(namen[k]) +
@@ -185,6 +190,8 @@ const OPT = {
     if(!$('scrOptionen')) return;
     this.anwenden();
     $('sOpt').addEventListener('click', () => this.oeffnen());
+    $('optOhneZeit').addEventListener('change', () => { const o = store(this.KEY) || {}; o.ohneZeit = $('optOhneZeit').checked; store(this.KEY, o); this.anwenden();
+      this.hinweis(o.ohneZeit ? 'Ab der nächsten Runde ohne Zeitdruck.' : 'Ab der nächsten Runde wieder mit Zeitdruck.'); });
     $('optZurueck').addEventListener('click', () => { SND.tap(); show(this.zurueck); });
     $('optFehlerAn').addEventListener('change', () => { store('tk_fehler_an', $('optFehlerAn').value.trim()); this.hinweis('Empfänger gespeichert.'); });
     $('optFehlerName').addEventListener('change', () => { store('tk_fehler_name', $('optFehlerName').value.trim().slice(0, 60)); this.hinweis('Name gespeichert.'); });

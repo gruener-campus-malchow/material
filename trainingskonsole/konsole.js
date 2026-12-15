@@ -21,7 +21,7 @@ let S = null, POOL = [], LESSONS = [], CATS = {}, CATCOL = {}, COMP = {}, COMP_T
 const Konsole = {
   quadranten: [], sektoren: {}, fehler: [], _letzter: null, pakete: {}, paketDateien: [], rundeHooks: [],
   verzeichnis(v){ (v.quadranten || []).forEach(q => this.quadrant(q)); if(v.zertifikat) this.zertifikat = v.zertifikat; if(v.test) this.test = v.test;
-    if(v.pakete) v.pakete.forEach(p => { if(!this.paketDateien.includes(p)) this.paketDateien.push(p); }); if(v.fehler) this.fehlerMeldung = v.fehler; if(v.export) this.export = v.export; if(v.scorm) this.scorm = v.scorm; if(v.start) this.start = v.start; },
+    if(v.pakete) v.pakete.forEach(p => { if(!this.paketDateien.includes(p)) this.paketDateien.push(p); }); if(v.fehler) this.fehlerMeldung = v.fehler; if(v.export) this.export = v.export; if(v.scorm) this.scorm = v.scorm; if(v.start) this.start = v.start; if(v.zeitdruck === false) this.zeitdruck = false; },
   /* Quadranten-Paket (pakete.js prüft und bereinigt es vorher; Konsole.paket aus .lkq.js-Dateien geht über Pakete.registrieren) */
   paket(p){ if(window.Pakete) window.Pakete.registrieren(p, 'datei'); else this.fehler.push('Ein Paket konnte nicht geladen werden (pakete.js fehlt).'); },
   quadrant(q){
@@ -198,7 +198,7 @@ function startGame(opts){
     players = [newPlayer(a, 1), newPlayer(b, 1)];
     opts = Object.assign({n: 12}, opts);
   } else players = [newPlayer('', 2)];
-  G = { opts, mode: m, qs: pickRound(opts), i: 0, turn: 0, players, log: [], answered: false, timer: null, tLeft: 0, tMax: 0, paused: false, orderSel: [], start: Date.now() };
+  G = { opts, mode: m, qs: pickRound(opts), i: 0, turn: 0, players, log: [], answered: false, timer: null, tLeft: 0, tMax: 0, paused: false, orderSel: [], start: Date.now(), ohneZeit: !!(window.OPT && OPT.ohneZeit()) };
   show('scrQ');
   renderQ();
 }
@@ -210,7 +210,7 @@ function show(id){
   renderSide();
 }
 function mult(){ const s = P().streak; return s >= 5 ? 2 : s >= 3 ? 1.5 : 1; }
-function timed(){ return G.mode === 'einsatz' || G.mode === 'duell'; }
+function timed(){ return (G.mode === 'einsatz' || G.mode === 'duell') && !G.ohneZeit; }   // ohneZeit: Optionen → „Ohne Zeitdruck“
 
 function renderSide(){
   const inQ = !!G && $('scrQ').classList.contains('on');
@@ -647,7 +647,7 @@ function openArchiv(){
     b.addEventListener('click', () => openLesson(l.id));
     box.appendChild(b);
   });
-  $('archivInfo').textContent = done.length + ' von ' + LESSONS.length + ' Lektionen abgeschlossen. Jede Lektion endet mit einem Mini-Check aus 3 Aufgaben – mit 2 richtigen ist sie bestanden. Mini-Check und Themen-Training laufen mit Zeitdruck wie ein Einsatz und bringen Scan-Energie.';
+  $('archivInfo').textContent = done.length + ' von ' + LESSONS.length + ' Lektionen abgeschlossen. Jede Lektion endet mit einem Mini-Check aus 3 Aufgaben – mit 2 richtigen ist sie bestanden. Mini-Check und Themen-Training laufen ' + (window.OPT && OPT.ohneZeit() ? 'ohne Zeitdruck (Optionen)' : 'mit Zeitdruck wie ein Einsatz') + ' und bringen Scan-Energie.';
   show('scrArchiv');
 }
 function openLesson(id){

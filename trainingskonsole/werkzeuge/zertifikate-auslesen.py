@@ -160,7 +160,7 @@ def main():
             for l in sek.get('lektionen', []):
                 T['lektionen'].append(dict(basis, lektion_id=l.get('id', ''), lektion=l.get('titel', ''), lesen_min=l.get('lesenMin', ''), mini_check=l.get('miniCheck') or ''))
             for r in sek.get('runden', []):
-                T['runden'].append(dict(basis, **{k: ('' if r.get(k) is None else r.get(k)) for k in ('start', 'modus', 'detail', 'richtig', 'bearbeitet', 'aufgaben', 'punkte', 'dauerMin', 'abgebrochen', 'bestanden')}))
+                T['runden'].append(dict(basis, **{k: ('' if r.get(k) is None else r.get(k)) for k in ('start', 'modus', 'detail', 'richtig', 'bearbeitet', 'aufgaben', 'punkte', 'dauerMin', 'abgebrochen', 'ohneZeitdruck', 'bestanden')}))
             for t in sek.get('themen', []):
                 T['themen'].append(dict(basis, thema_id=t.get('id', ''), thema=t.get('name', ''), richtig=t.get('richtig', ''), aufgaben=t.get('aufgaben', '')))
     os.makedirs(ziel, exist_ok=True)

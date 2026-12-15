@@ -21,6 +21,8 @@ Konsole.verzeichnis({
   fehler: { knopf: true },
   // Export für Moodle (SCORM, Moodle-XML, Paketdatei) auf der Startseite. false blendet den Knopf aus, z. B. auf Schülergeräten.
   export: { knopf: true },
+  // Zeitdruck: false schaltet Zeitlimit, Zeitbonus und Zeitstopp für alle ab (sonst wählbar unter Optionen → Spielweise).
+  // zeitdruck: false,
   // Fest eingebundene Quadranten-Pakete (.lkq.js, liegen im Ordner quadranten/). Pakete können auch per „Quadrant laden“ kommen.
   pakete: [
     // 'abitur-physik.lkq.js'

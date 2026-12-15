@@ -250,7 +250,7 @@ Aufbau (Formatversion 2; neue Felder werden nur ergänzt, bei Umbauten steigt `v
    "summen": {"runden": 3, "aufgaben": 27, "bearbeitet": 21, "richtig": 17, "quoteProzent": 81, "punkte": 3100, "besteSerie": 7, "rang": "…"},
    "lektionen": [{"id": "fko", "titel": "Koordinaten & Felder", "lesenMin": 6, "miniCheck": "bestanden"}],
    "themen": [{"id": "fko", "name": "Koordinaten & Felder", "richtig": 4, "aufgaben": 4}],
-   "runden": [{"start": "…", "modus": "training|einsatz|thema|minicheck", "detail": "", "richtig": 12, "bearbeitet": 12, "aufgaben": 12, "punkte": 2100, "dauerMin": 9, "abgebrochen": false, "bestanden": null}]
+   "runden": [{"start": "…", "modus": "training|einsatz|thema|minicheck", "detail": "", "richtig": 12, "bearbeitet": 12, "aufgaben": 12, "punkte": 2100, "dauerMin": 9, "abgebrochen": false, "ohneZeitdruck": false, "bestanden": null}]
  }],
  "pruefcode": "BC3E-2084-1E08"
 }
@@ -274,6 +274,7 @@ Knopf **Optionen** am linken Rand, direkt unter „Zertifikat“. Die Seite bün
 - **Zertifikate auswerten**: Link auf `auswertung.html` (öffnet in neuem Tab), lässt sich unter „Knöpfe auf diesem Gerät“ ausblenden.
 - **Export für Moodle**: SCORM je Sektor, Moodle-XML, Paketdatei (wie bisher, nur nicht mehr auf der Startseite).
 - **Fehlermeldungen**: Empfänger-Adresse und Name voreinstellen, gesammelte Meldungen als JSON herunterladen oder die Liste leeren.
+- **Spielweise – Ohne Zeitdruck**: Solche Runden tragen im Zertifikat den Vermerk „ohne Zeitdruck“ (PDF-Zeile und JSON `ohneZeitdruck: true`); die Auswertung zeigt sie in der Spalte „Ohne Zeitdruck“, bei „Runden nach Art“, in den Einzelheiten und im CSV, `zertifikate-auslesen.py` in runden.csv. Einsatz, Duell, Mini-Check und Themen-Training laufen ohne Uhr. Folgen: kein Zeitlimit (also auch kein „Zeit abgelaufen“), kein Zeitbonus (bis zu 50 Punkte je Aufgabe), Zeitstopp-Joker ausgeblendet. Schilde, Serien-Multiplikator, Scan-Energie und Mini-Check-Bestehen bleiben gleich. Gilt ab der nächsten Runde, nur in diesem Browser (`tk_optionen.ohneZeit`). In `verzeichnis.js` erzwingt `zeitdruck: false` es für alle.
 - **Knöpfe auf diesem Gerät**: Test-PDF-Knopf, Fehler-melden-Knopf und Export-Bereich nur für diesen Browser ausblenden (localStorage `tk_optionen`). Was in `quadranten/verzeichnis.js` mit `knopf:false` abgeschaltet ist, bleibt aus.
 - **Lernstand sichern / wiederherstellen**: alle Einträge der Konsole (`tk_…`) als `lernstand_DATUM.json`; Format `lernkonsole-lernstand`, Version 1. Pakete sind nicht enthalten.
 - **Trainingssession löschen**: löscht alle Daten der Konsole in diesem Browser (localStorage/sessionStorage `tk_…` und alte `js07_…`, auf Wunsch auch die gespeicherten Pakete in IndexedDB). Sicherheitsabfrage: Dialog mit Aufzählung, Bestätigung durch Eintippen von LÖSCHEN. Andere Daten derselben Herkunft (z. B. andere lokale HTML-Seiten) bleiben unberührt. Danach startet die Konsole neu.

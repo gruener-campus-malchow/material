@@ -80,6 +80,7 @@ const ZERT = {
       abbruch: !!g.abgebrochen || schildeWeg,
       kat
     };
+    if(g.ohneZeit && g.mode === 'einsatz') e.ohneZeit = true;   // Optionen → „Ohne Zeitdruck“ (Training hat ohnehin keine Uhr)
     if(o.lesson) e.bestanden = e.richtig >= Math.ceil(g.qs.length * 2 / 3) && !schildeWeg;
     const v = this.verlauf(); v.push(e);
     store(this.KEY, v.slice(-500));
@@ -98,7 +99,7 @@ const ZERT = {
     return gleich ? 'am ' + this.datum(a) + ' zwischen ' + this.uhr(a) + ' und ' + this.uhr(b) + ' Uhr'
                   : 'vom ' + this.datum(a) + ', ' + this.uhr(a) + ' Uhr bis ' + this.datum(b) + ', ' + this.uhr(b) + ' Uhr';
   },
-  art(e){ return (this.MODI[e.modus] || e.modus) + (e.detail ? ' · ' + e.detail : '') + (e.abbruch ? ' (abgebrochen)' : ''); },
+  art(e){ return (this.MODI[e.modus] || e.modus) + (e.ohneZeit ? ' ohne Zeitdruck' : '') + (e.detail ? ' · ' + e.detail : '') + (e.abbruch ? ' (abgebrochen)' : ''); },
   sektorTitel(id, fallback){ const d = Konsole.sektoren[id]; return d ? d.titel : (fallback || id); },
   lektionTitel(sid, lid){ const d = Konsole.sektoren[sid], l = d && (d.lektionen || []).find(x => x.id === lid); return l ? l.title : lid; },
   themaFarbe(sid, c){
@@ -220,7 +221,7 @@ const ZERT = {
         summen: {runden: x.runden.length, aufgaben: x.aufgaben, bearbeitet: x.bearbeitet, richtig: x.richtig, quoteProzent: x.quote, punkte: x.punkte, besteSerie: x.serie, rang: x.rang},
         lektionen: x.lektionen.map(l => ({id: l.id, titel: l.titel, lesenMin: l.lesenMin, miniCheck: l.miniCheck})),
         themen: x.kat.map(k => ({id: k.id, name: k.name, richtig: k.r, aufgaben: k.n})),
-        runden: x.runden.map(e => ({start: iso(e.start), modus: e.modus, detail: e.detail || '', richtig: e.richtig, bearbeitet: e.bearbeitet, aufgaben: e.aufgaben, punkte: e.punkte, dauerMin: min(e.dauer), abgebrochen: !!e.abbruch, bestanden: e.modus === 'minicheck' ? !!e.bestanden : null}))
+        runden: x.runden.map(e => ({start: iso(e.start), modus: e.modus, detail: e.detail || '', richtig: e.richtig, bearbeitet: e.bearbeitet, aufgaben: e.aufgaben, punkte: e.punkte, dauerMin: min(e.dauer), abgebrochen: !!e.abbruch, ohneZeitdruck: !!e.ohneZeit, bestanden: e.modus === 'minicheck' ? !!e.bestanden : null}))
       })),
       pruefcode: ''
     };
