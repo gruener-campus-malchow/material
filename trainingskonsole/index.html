@@ -363,6 +363,52 @@
     .opt .v code{font-size:12.5px}
     .opt .k{flex-basis:40px}
   }
+
+  /* ---------- Pakete, Abitur-Schnipsel, Operatoren, Fehler melden, Export (TK-1.1) ---------- */
+  body.drop::after{content:"Paketdatei hier ablegen";position:fixed;inset:10px;border:4px dashed var(--t);border-radius:30px;display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--t);background:rgba(0,0,0,.75);z-index:50;pointer-events:none;letter-spacing:2px;text-transform:uppercase}
+  .pkliste{display:flex;flex-direction:column;gap:6px;margin:6px 0 12px}
+  .pk{border-left:8px solid var(--t);background:#0c1016;border-radius:0 14px 14px 0;padding:6px 12px;font-family:"Helvetica Neue",Arial,sans-serif;font-stretch:normal;font-size:14px}
+  .sm{font-size:13px}
+  h3.agrp.sm{margin:14px 0 6px;color:var(--t)}
+  .quelle{font-family:"Helvetica Neue",Arial,sans-serif;font-stretch:normal;font-size:13px;color:#cfc0a8;background:#151008;border-left:6px solid var(--y);border-radius:0 10px 10px 0;padding:5px 10px;margin:4px 0 10px}
+  .quelle span{color:#000;background:var(--y);border-radius:8px;padding:0 6px;margin-right:8px;text-transform:uppercase;font-size:11px;letter-spacing:1px}
+  .quelle a{color:var(--t)} .quelle.fehlt{border-color:var(--r);color:var(--r)}
+  .kontext,.mtext,.tatext,.model div,.chk span{font-family:"Helvetica Neue",Arial,sans-serif;font-stretch:normal;font-size:15px;line-height:1.45;color:#eee}
+  .kontext img,.mtext img,.tatext img,.model img,.abb img,.part img{max-width:100%;height:auto;background:#fff;border-radius:6px}
+  .mats{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+  .mat{background:#0d0d12;border:1px solid #2a2a3a;border-radius:12px;padding:8px 12px}
+  .mat h4{margin:0 0 6px;color:var(--o);font-weight:500;letter-spacing:1px;text-transform:uppercase;font-size:14px}
+  .abb{margin:6px 0}.abb figcaption{font-family:"Helvetica Neue",Arial,sans-serif;font-size:13px;color:#b9a58e;margin-top:4px}
+  .diag{width:100%;max-width:560px;background:#0a0a0f}
+  .diag .g{stroke:#262633;stroke-width:1}.diag .a{stroke:#aaa;stroke-width:1.5}
+  .diag text{fill:#bbb;font:12px "Helvetica Neue",Arial,sans-serif}.diag .l{fill:var(--p)}
+  ol.teilauf{list-style:none;padding:0;margin:10px 0;display:flex;flex-direction:column;gap:12px}
+  .tahead{display:flex;gap:10px;align-items:flex-start}
+  .tanr{flex:0 0 auto;background:var(--o);color:#000;border-radius:10px;padding:1px 9px;font-size:18px}
+  .tatext{flex:1}
+  .tabadge{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:13px}
+  .tabadge b{background:var(--t);color:#000;border-radius:8px;padding:0 7px;font-weight:500}
+  .tabadge i{font-style:normal;color:#b9a58e}
+  textarea.abiAns{width:100%;margin-top:6px;min-height:70px}
+  .besel{display:flex;flex-wrap:wrap;gap:6px}.besel .mini.sel{background:var(--g)}
+  span.op{border-bottom:2px dotted var(--y);color:var(--y);cursor:help;font-weight:600}
+  span.op:focus{outline:2px solid var(--y);outline-offset:1px}
+  .optip{position:absolute;z-index:60;display:none;background:#14110a;border:2px solid var(--y);border-radius:12px;padding:8px 12px;font-family:"Helvetica Neue",Arial,sans-serif;font-stretch:normal;font-size:14px;color:#eee;box-shadow:0 6px 24px rgba(0,0,0,.6)}
+  .optip b{color:var(--y);text-transform:capitalize}.optip .afb{float:right;color:#000;background:var(--y);border-radius:8px;padding:0 6px;font-size:12px}
+  .optip p{margin:6px 0 0}.optip .tp{color:#b9a58e;font-style:italic}
+  .optab td,.optab th{vertical-align:top;font-size:14px}
+  .rv .melde{float:right;margin-left:8px;background:#333;color:#ccc}
+  .dlg{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:70;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 12px}
+  .dlg .box{background:#0b0b10;border:3px solid var(--o);border-radius:0 28px 28px 28px;max-width:640px;width:100%;padding:18px 22px}
+  .dlg h2{margin:0 0 8px;color:var(--o)}
+  .dlg label.zl{display:block;margin:10px 0 0}
+  .dlg input:not([type=checkbox]),.dlg select,.dlg textarea{width:100%;margin-top:4px}
+  .dlg input:not([type=checkbox]),.dlg select{background:#0d0d18;color:var(--p);border:3px solid var(--l);border-radius:0 18px 18px 0;padding:8px 12px;font:16px "Helvetica Neue",Arial,sans-serif}
+  .dlg .zuord{font-family:"Helvetica Neue",Arial,sans-serif;font-stretch:normal;font-size:13px;background:#151008;border-left:6px solid var(--y);padding:6px 10px;border-radius:0 10px 10px 0;color:#ddd;overflow-wrap:anywhere}
+  .dlg fieldset{border:1px solid #333;border-radius:12px;margin:8px 0;padding:4px 10px 8px}
+  .dlg legend{color:var(--t);text-transform:uppercase;letter-spacing:1px}
+  .dlg .hinweis{font-family:"Helvetica Neue",Arial,sans-serif;font-size:14px;color:var(--y);min-height:1em}
+  #btnMelden{background:#444;color:#ddd}
 </style>
 </head>
 <body>
@@ -408,6 +454,8 @@
       <h2 class="agrp">Quadranten</h2>
       <div class="alist" id="quadList"></div>
       <div id="sekList"></div>
+      <div id="homePakete"></div>
+      <div class="row" style="margin-top:10px"><button class="pill y" id="btnExport" title="SCORM-Paket, Moodle-XML-Fragen oder Paketdatei erzeugen (für Lehrkräfte)">Für Moodle exportieren …</button></div>
       <p class="muted" id="homeWarn"></p>
     </section>
 
@@ -557,6 +605,7 @@
         <button class="pill l" id="btnReset" style="display:none">Zurücksetzen</button>
         <button class="pill" id="btnNext" style="display:none">Weiter</button>
         <span style="flex:1"></span>
+        <button class="pill" id="btnMelden" title="Fehler in dieser Aufgabe melden">Fehler melden</button>
         <button class="pill r" id="btnAbort" title="Runde beenden und auswerten">Abbrechen</button>
       </div>
     </section>
@@ -620,7 +669,52 @@
   </div>
 </div>
 
+<!-- Fehler melden (fehler.js) -->
+<div class="dlg" id="fehlerDlg" role="dialog" aria-modal="true" aria-labelledby="fdTitel">
+  <div class="box">
+    <h2 id="fdTitel">Fehler melden</h2>
+    <div class="zuord" id="fdZuordnung"></div>
+    <label class="zl">Art des Fehlers<select id="fdKat"></select></label>
+    <label class="zl">Was ist falsch? (kurz beschreiben)<textarea id="fdText" rows="4" maxlength="1500" placeholder="z. B. In Teilaufgabe b ist die Einheit falsch: es muss m/s heißen."></textarea></label>
+    <label class="zl">An welche E-Mail-Adresse soll die Meldung gehen?<input id="fdAn" type="email" autocomplete="email" placeholder="adresse@schule.de"></label>
+    <label class="zl">Dein Name (freiwillig)<input id="fdName" maxlength="60" autocomplete="off"></label>
+    <p class="hinweis" id="fdHinweis" role="status"></p>
+    <div class="row">
+      <button class="pill" id="fdMail">E-Mail erstellen</button>
+      <button class="pill t" id="fdDatei">Als Datei speichern</button>
+      <button class="pill t" id="fdOrdner">In Ordner speichern …</button>
+      <button class="pill l" id="fdZu">Schließen</button>
+    </div>
+    <p><button class="mini" id="fdAlle" style="display:none"></button></p>
+  </div>
+</div>
+
+<!-- Export für Moodle (export.js) -->
+<div class="dlg" id="exportDlg" role="dialog" aria-modal="true" aria-labelledby="exTitel">
+  <div class="box">
+    <h2 id="exTitel">Für Moodle exportieren</h2>
+    <p class="muted sm">Sektoren auswählen. <b>SCORM</b> erzeugt eine Moodle-Aktivität mit der Konsole, Punkte gehen ins Bewertungsbuch. <b>Moodle-XML</b> erzeugt Fragen für die Fragensammlung. <b>Paketdatei</b> lässt sich mit „Quadrant laden“ in jede Konsole laden.</p>
+    <div id="exListe"></div>
+    <label class="ck"><input type="checkbox" id="exEinzeln" checked><span>Ein SCORM-Paket je Sektor (sonst alle gewählten in einem Paket)</span></label>
+    <label class="zl">Bestehensgrenze in Prozent<input id="exMastery" type="number" min="0" max="100" value="60" style="max-width:120px"></label>
+    <p class="hinweis" id="exHinweis" role="status"></p>
+    <div class="row">
+      <button class="pill" id="exScorm">SCORM-Paket (ZIP)</button>
+      <button class="pill t" id="exMoodle">Moodle-XML-Fragen</button>
+      <button class="pill y" id="exPaket">Paketdatei (.lkq)</button>
+      <button class="pill l" id="exZu">Schließen</button>
+    </div>
+    <input type="file" id="exOrdner" webkitdirectory multiple hidden>
+  </div>
+</div>
+
 <script src="konsole.js"></script>
+<script src="operatoren.js"></script>
+<script src="abitur.js"></script>
+<script src="pakete.js"></script>
+<script src="fehler.js"></script>
+<script src="scorm.js"></script>
+<script src="export.js"></script>
 <script src="zertifikat.js"></script>
 <script src="test.js"></script>
 </body>

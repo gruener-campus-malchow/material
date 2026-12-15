@@ -7,8 +7,8 @@
 /* =====================================================================
    SPIEL-LOGIK
    ===================================================================== */
-const VERSION = 'TK-1.0';                 // Version der Konsole (Sektoren haben eigene Versionen)
-const BASE_TYPES = {mc:'Auswahl', tf:'Wahr oder falsch', order:'Reihenfolge', line:'Zeile finden', puzzle:'Puzzle', bug:'Fehler finden', text:'Erklären'};
+const VERSION = 'TK-1.1';                 // Version der Konsole (Sektoren haben eigene Versionen)
+const BASE_TYPES = {mc:'Auswahl', tf:'Wahr oder falsch', order:'Reihenfolge', line:'Zeile finden', puzzle:'Puzzle', bug:'Fehler finden', text:'Erklären', abi:'Abituraufgabe'};
 const PAL = {o:'var(--o)', p:'var(--p)', l:'var(--l)', b:'var(--b)', t:'var(--t)', r:'var(--r)', y:'var(--y)', g:'var(--g)'};
 const PAL_KEYS = Object.keys(PAL);
 
@@ -19,8 +19,11 @@ let S = null, POOL = [], LESSONS = [], CATS = {}, CATCOL = {}, COMP = {}, COMP_T
    REGISTRY: Quadranten (Fächer) und Sektoren (Inhaltspakete)
    ===================================================================== */
 const Konsole = {
-  quadranten: [], sektoren: {}, fehler: [], _letzter: null,
-  verzeichnis(v){ (v.quadranten || []).forEach(q => this.quadrant(q)); if(v.zertifikat) this.zertifikat = v.zertifikat; if(v.test) this.test = v.test; },
+  quadranten: [], sektoren: {}, fehler: [], _letzter: null, pakete: {}, paketDateien: [], rundeHooks: [],
+  verzeichnis(v){ (v.quadranten || []).forEach(q => this.quadrant(q)); if(v.zertifikat) this.zertifikat = v.zertifikat; if(v.test) this.test = v.test;
+    if(v.pakete) v.pakete.forEach(p => { if(!this.paketDateien.includes(p)) this.paketDateien.push(p); }); if(v.fehler) this.fehlerMeldung = v.fehler; if(v.export) this.export = v.export; if(v.scorm) this.scorm = v.scorm; if(v.start) this.start = v.start; },
+  /* Quadranten-Paket (pakete.js prüft und bereinigt es vorher; Konsole.paket aus .lkq.js-Dateien geht über Pakete.registrieren) */
+  paket(p){ if(window.Pakete) window.Pakete.registrieren(p, 'datei'); else this.fehler.push('Ein Paket konnte nicht geladen werden (pakete.js fehlt).'); },
   quadrant(q){
     let ex = this.quadranten.find(x => x.id === q.id);
     if(!ex){ ex = {id:q.id, name:q.name || q.id.charAt(0).toUpperCase() + q.id.slice(1), farbe:q.farbe, beschreibung:q.beschreibung || '', sektoren:[]}; this.quadranten.push(ex); }
@@ -34,7 +37,8 @@ const Konsole = {
     try{ if(typeof def.aufgaben === 'function') def.aufgaben(A); else if(Array.isArray(def.aufgaben)) def.aufgaben.forEach(q => A.add(q)); }
     catch(e){ this.fehler.push('Sektor „' + def.id + '“: Fehler in den Aufgaben – ' + e.message); }
     def.pool = A.liste;
-    def.pool.forEach((q, i) => q.id = i);
+    // stabile Aufgaben-ID (uid) für Fehlermeldungen und Exporte: eigene id oder Prüfsumme aus dem Inhalt
+    def.pool.forEach((q, i) => { q.uid = (typeof q.id === 'string' && q.id) ? q.id : 'h' + pruefsumme([q.t, q.c, q.q, q.code || ''].join('|')); q.id = i; if(q.t === 'abi') abiVorbereiten(q); });
     def.lektionen = def.lektionen || [];
     def.themen = def.themen || {};
     this.sektoren[def.id] = def;
@@ -54,13 +58,24 @@ const Konsole = {
       val(c, name, code, a, e){ return A.mc(c, 'Welchen Wert hat die Variable ' + name + ' am Ende?', code, a, e, {v:name}); },
       pz(c, task, code, e, out, alts){ return A.add({c, t:'puzzle', q:(def.puzzleName || 'Puzzle') + ': ' + task, a: code.split('\n'), e, out, alts}); },
       bg(c, goal, code, k, fixes, e, want){ return A.add({c, t:'bug', q:'Ziel: ' + goal + ' Genau eine Zeile enthält einen Fehler. Klicke zuerst auf die fehlerhafte Zeile und wähle dann die richtige Korrektur.', code, k:[k], a: fixes, kf:0, e, want}); },
-      tx(c, q, code, model, chk){ return A.add({c, t:'text', q, code, model, chk, e: model}); }
+      tx(c, q, code, model, chk){ return A.add({c, t:'text', q, code, model, chk, e: model}); },
+      abi(c, o){ return A.add(Object.assign({c, t:'abi'}, o)); }
     };
-    Object.assign(A, {auswahl:A.mc, wahrFalsch:A.tf, zeileFinden:A.ln, reihenfolge:A.od, puzzle:A.pz, fehlerFinden:A.bg, erklaeren:A.tx});
+    Object.assign(A, {auswahl:A.mc, wahrFalsch:A.tf, zeileFinden:A.ln, reihenfolge:A.od, puzzle:A.pz, fehlerFinden:A.bg, erklaeren:A.tx, abitur:A.abi});
     return A;
   }
 };
 window.Konsole = Konsole;
+/* FNV-1a, 8 Hex-Zeichen – stabile Kurz-ID für Aufgaben ohne eigene id */
+function pruefsumme(str){ let h = 0x811c9dc5; for(let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16).padStart(8, '0'); }
+/* Abitur-Schnipsel: Klartext für Auswertung, Zertifikat und Rückblick */
+function abiVorbereiten(q){
+  const txt = h => String(h || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  q.teilaufgaben = q.teilaufgaben || [];
+  q.be = q.teilaufgaben.reduce((s, t) => s + (+t.be || 0), 0);
+  q.q = (q.titel ? q.titel + ': ' : '') + q.teilaufgaben.map(t => (t.nr ? t.nr + ') ' : '') + txt(t.text)).join(' ');
+  q.e = q.e || '';
+}
 
 function farbe(f, i){ if(!f) return PAL[PAL_KEYS[i % PAL_KEYS.length]]; return PAL[f] || f; }
 function useSector(def){
@@ -254,12 +269,14 @@ function renderQ(){
   else if(q.t === 'order' || q.t === 'puzzle') renderOrder(body, q);
   else if(q.t === 'bug') body.innerHTML = '<p class="step">Schritt 1: Klicke im Code auf die fehlerhafte Zeile.</p>';
   else if(q.t === 'text') renderText(body, q);
+  else if(q.t === 'abi') ABI.render(body, q);
+  if(window.Fehler) Fehler.knopf(q);
 
   clearInterval(G.timer);
   const tw = $('timerWrap');
   if(timed()){
     tw.style.display = '';
-    G.tMax = q.t === 'text' ? 150 : q.t === 'puzzle' ? 60 : (q.t === 'order' || q.t === 'line' || q.t === 'bug' || (q.code && q.code.split('\n').length > 5)) ? 45 : 30;
+    G.tMax = q.t === 'abi' ? Math.max(180, (q.be || 3) * 90) : q.t === 'text' ? 150 : q.t === 'puzzle' ? 60 : (q.t === 'order' || q.t === 'line' || q.t === 'bug' || (q.code && q.code.split('\n').length > 5)) ? 45 : 30;
     G.tLeft = G.tMax;
     updTimer();
     G.timer = setInterval(() => {
@@ -418,6 +435,7 @@ function timeout(){
   if(G.answered) return;
   const q = G.qs[G.i];
   SND.bad();
+  if(q.t === 'abi'){ ABI.zeitAbgelaufen(); return; }
   if(q.t === 'text'){ revealText(false); $('txtHint').textContent = 'Zeit abgelaufen – bewerte jetzt die bisherige Antwort.'; return; }
   if(q.t === 'mc' || q.t === 'tf') markOptions(q.k);
   if(q.t === 'line' || q.t === 'bug'){ const lines = document.querySelectorAll('#qCode .ln'); q.k.forEach(k => lines[k].classList.add('ok')); }
@@ -436,7 +454,7 @@ function finish(ok, given, extra, isTimeout, frac){
   let pts = 0;
   if(ok){ pl.streak++; pl.best = Math.max(pl.best, pl.streak); pl.right++; }
   if(frac > 0){
-    const bonus = ok && timed() && q.t !== 'text' ? Math.round(50 * G.tLeft / G.tMax) : 0;
+    const bonus = ok && timed() && q.t !== 'text' && q.t !== 'abi' ? Math.round(50 * G.tLeft / G.tMax) : 0;
     pts = Math.round((100 * frac + bonus) * mult());
     pl.score += pts;
   }
@@ -448,11 +466,12 @@ function finish(ok, given, extra, isTimeout, frac){
     if(G.mode === 'einsatz') pl.shields--;
     if(frac > 0) popup('+' + pts); else { SND.bad(); flash('hit'); const f = $('frame'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); }
   }
-  G.log.push({q, ok, given, pts, who: isDuel() ? pl.name : ''});
+  G.log.push({q, ok, given, pts, frac, who: isDuel() ? pl.name : ''});
   $('fb').className = 'fb on' + (ok ? '' : ' bad');
   const who = isDuel() ? pl.name + ': ' : '';
   $('fbH').textContent = who + (ok ? 'Korrekt · +' + pts + ' Punkte' : frac > 0 ? 'Teilweise · +' + pts + ' Punkte' : (isTimeout ? 'Zeit abgelaufen' : 'Fehler') + (G.mode === 'einsatz' ? ' · Schild beschädigt' : '')) + (en ? ' · +' + en + ' Scan-Energie' : '');
-  $('fbP').textContent = (q.t === 'text' ? '' : q.e) + (extra ? (q.t === 'text' ? '' : '  ') + extra : '');
+  const offen = q.t === 'text' || q.t === 'abi';
+  $('fbP').textContent = (offen ? '' : q.e) + (extra ? (offen ? '' : '  ') + extra : '');
   const last = G.i >= G.qs.length - 1 || (G.mode === 'einsatz' && pl.shields <= 0);
   $('btnNext').textContent = last ? 'Auswertung' : isDuel() ? 'Weiter – ' + G.players[(G.i + 1) % 2].name + ' ist dran' : 'Weiter';
   $('btnNext').style.display = '';
@@ -583,14 +602,16 @@ function endGame(){
   const rv = $('endReview'); rv.innerHTML = '';
   G.log.forEach((l, n) => {
     const q = l.q, wrongInfo = l.ok ? '' :
-      '<p>' + (q.t === 'text' ? 'Antwort: ' : 'Deine Antwort: ') + esc(l.given) +
+      '<p>' + (q.t === 'text' || q.t === 'abi' ? 'Antwort: ' : 'Deine Antwort: ') + esc(l.given) +
       (q.t === 'mc' || q.t === 'tf' ? ' · Richtig: ' + esc(q.a[q.k]) : q.t === 'bug' ? ' · Richtig: Zeile ' + (q.k[0]+1) + ' · ' + esc(q.a[q.kf]) : '') + '</p>' +
       (q.t === 'puzzle' ? '<pre class="sol">' + esc(q.a.join('\n')) + '</pre>' : '');
     rv.insertAdjacentHTML('beforeend',
-      '<div class="rv' + (l.ok ? '' : ' bad') + '"><div class="h">' + String(n+1).padStart(2,'0') + (l.who ? ' · ' + esc(l.who) : '') + ' · ' + CATS[q.c] + ' · ' + TYPES[q.t] + ' · ' + (l.ok ? 'korrekt +' + l.pts : l.pts ? 'teilweise +' + l.pts : 'fehler') + '</div>' +
+      '<div class="rv' + (l.ok ? '' : ' bad') + '"><button class="mini melde" data-melde="' + n + '" title="Fehler in dieser Aufgabe melden">Fehler melden</button><div class="h">' + String(n+1).padStart(2,'0') + (l.who ? ' · ' + esc(l.who) : '') + ' · ' + CATS[q.c] + ' · ' + TYPES[q.t] + ' · ' + (l.ok ? 'korrekt +' + l.pts : l.pts ? 'teilweise +' + l.pts : 'fehler') + '</div>' +
+      (q.quelle && window.ABI ? '<p class="muted sm">' + esc(ABI.quelleText(q.quelle)) + '</p>' : '') +
       '<p><b>' + esc(q.q) + '</b></p>' + wrongInfo + '<p class="muted">' + esc(q.e) + '</p></div>');
   });
   if(typeof ZERT !== 'undefined') ZERT.runde(G);   // Runde für das Zertifikat merken (zertifikat.js)
+  Konsole.rundeHooks.forEach(f => { try{ f(G, S); }catch(e){ console.warn(e); } });   // z. B. SCORM-Rückmeldung (scorm.js)
   show('scrEnd');
 }
 function stat(l, v){ return '<div class="stat">' + l + '<b>' + v + '</b></div>'; }
@@ -641,8 +662,10 @@ function openLesson(id){
   box.insertAdjacentHTML('beforeend', '<p class="lintro">' + l.intro + '</p>');
   l.parts.forEach(pt => {
     const sec = document.createElement('div'); sec.className = 'part';
-    sec.insertAdjacentHTML('beforeend', '<h3>' + pt.h + '</h3>');
+    if(pt.h) sec.insertAdjacentHTML('beforeend', '<h3>' + pt.h + '</h3>');
     if(pt.p) sec.insertAdjacentHTML('beforeend', '<p>' + pt.p + '</p>');
+    if(pt.operatoren && window.Operatoren) sec.insertAdjacentHTML('beforeend', Operatoren.tabelle(pt.operatoren));
+    if(pt.bild) sec.insertAdjacentHTML('beforeend', '<figure class="abb"><img src="' + esc(pt.bild.src || pt.bild) + '" alt="' + esc(pt.bild.alt || '') + '">' + (pt.bild.unterschrift ? '<figcaption>' + esc(pt.bild.unterschrift) + '</figcaption>' : '') + '</figure>');
     if(pt.html) sec.insertAdjacentHTML('beforeend', '<div class="scroll">' + pt.html + '</div>');
     if(pt.code) renderCode(sec, pt.code, null, pt.art);
     if(pt.out) sec.insertAdjacentHTML('beforeend', '<div class="outbox"><span>' + esc(pt.outLabel || (S.material && S.material.ausgabe) || 'Ausgabe') + '</span>' + esc(pt.out) + '</div>');
@@ -655,8 +678,9 @@ function openLesson(id){
     }
     box.appendChild(sec);
   });
-  box.insertAdjacentHTML('beforeend', '<div class="merke"><h3>Merke</h3><ul>' + l.merke.map(m => '<li>' + m + '</li>').join('') + '</ul></div>');
-  box.insertAdjacentHTML('beforeend', '<div class="merke warn"><h3>Typische Fehler</h3><ul>' + l.fehler.map(m => '<li>' + m + '</li>').join('') + '</ul></div>');
+  if(l.opMarkieren && window.Operatoren) Operatoren.markieren(box);
+  if(l.merke && l.merke.length) box.insertAdjacentHTML('beforeend', '<div class="merke"><h3>Merke</h3><ul>' + l.merke.map(m => '<li>' + m + '</li>').join('') + '</ul></div>');
+  if(l.fehler && l.fehler.length) box.insertAdjacentHTML('beforeend', '<div class="merke warn"><h3>Typische Fehler</h3><ul>' + l.fehler.map(m => '<li>' + m + '</li>').join('') + '</ul></div>');
   $('lesPrev').disabled = n === 0;
   $('lesNext').disabled = n === LESSONS.length - 1;
   $('lesTrainN').textContent = POOL.filter(q => q.c === catOf(l)).length;
@@ -1081,8 +1105,12 @@ async function boot(){
       if(r.ok && (r.headers.get('content-type') || '').includes('json')) Konsole.verzeichnis(await r.json());
     }catch(e){}
   }
+  for(const p of Konsole.paketDateien){   // fest eingetragene Pakete (.lkq.js) aus verzeichnis.js
+    const ok = await ladeSkript('quadranten/' + p);
+    if(!ok) Konsole.fehler.push('Paket quadranten/' + p + ' wurde nicht gefunden.');
+  }
   for(const q of Konsole.quadranten){
-    q.geladen = [];
+    q.geladen = q.geladen || [];
     for(const p of q.sektoren){
       Konsole._letzter = null;
       const ok = await ladeSkript('quadranten/' + p);
@@ -1091,7 +1119,11 @@ async function boot(){
       else { const d = Konsole.sektoren[Konsole._letzter]; d.quadrant = q.id; d.datei = p; if(!q.geladen.includes(d.id)) q.geladen.push(d.id); }
     }
   }
-  if(!routeHash()) showHome();
+  if(window.Pakete) await Pakete.ausSpeicher();   // im Browser gespeicherte Pakete (IndexedDB)
+  if(!routeHash()){
+    if(Konsole.start && Konsole.sektoren[Konsole.start]) openSector(Konsole.start, true);   // z. B. SCORM-Paket mit genau einem Sektor
+    else showHome();
+  }
 }
 function routeHash(){
   const h = decodeURIComponent(location.hash.slice(1));
@@ -1119,13 +1151,24 @@ function showHome(openQ){
     sk.insertAdjacentHTML('beforeend', '<h2 class="agrp">Sektoren im Quadranten ' + esc(q.name) + '</h2>');
     const list = document.createElement('div'); list.className = 'alist'; sk.appendChild(list);
     if(!q.geladen.length) list.insertAdjacentHTML('beforeend', '<p class="muted">Noch keine Sektoren in diesem Quadranten.</p>');
-    q.geladen.forEach((id, n) => {
+    // Sortierung: Gruppe (z. B. Q1…Q4) in Reihenfolge des ersten Auftretens, dann „reihenfolge“; Überschrift je Gruppe
+    const gruppen = [];
+    q.geladen.forEach(id => { const g = Konsole.sektoren[id].gruppe || ''; if(!gruppen.includes(g)) gruppen.push(g); });
+    if(gruppen.some(g => /^Q\d/.test(g))) gruppen.sort((a, b) => (a || '~').localeCompare(b || '~', 'de', {numeric:true}));
+    const sortiert = q.geladen.slice().sort((a, b) => { const A = Konsole.sektoren[a], B = Konsole.sektoren[b];
+      return gruppen.indexOf(A.gruppe || '') - gruppen.indexOf(B.gruppe || '') || (A.reihenfolge ?? 999) - (B.reihenfolge ?? 999); });
+    let gAkt = null, ziel = list;
+    sortiert.forEach((id, n) => {
       const d = Konsole.sektoren[id], col = farbe(d.farbe || q.farbe, qi);
+      if(gruppen.length > 1 || gruppen[0]){
+        if((d.gruppe || '') !== gAkt){ gAkt = d.gruppe || ''; sk.insertAdjacentHTML('beforeend', '<h3 class="agrp sm">' + esc(gAkt || 'Weitere Sektoren') + '</h3>'); ziel = document.createElement('div'); ziel.className = 'alist'; sk.appendChild(ziel); }
+      }
       const b = document.createElement('button'); b.className = 'lcard'; b.style.borderColor = col;
       b.innerHTML = '<span class="no" style="background:' + col + '">' + String(n+1).padStart(2,'0') + '</span><span class="tx"><b>' + esc(d.titel) + '</b><span>' +
         [d.stufe, d.version, d.pool.length + ' Aufgaben', d.lektionen.length + ' Lektionen'].filter(Boolean).map(esc).join(' · ') + '</span></span>';
+      if(d.paket) b.title = 'Aus Paket „' + (Konsole.pakete[d.paket] ? Konsole.pakete[d.paket].titel : d.paket) + '“';
       b.addEventListener('click', () => openSector(id));
-      list.appendChild(b);
+      ziel.appendChild(b);
     });
   }
   const last = store('tk_letzter');
@@ -1134,6 +1177,8 @@ function showHome(openQ){
   else lb.style.display = 'none';
   const n = Object.keys(Konsole.sektoren).length;
   $('homeInfo').textContent = Konsole.quadranten.length + ' Quadranten · ' + n + ' Sektoren geladen. Wähle einen Quadranten (Fach) und dann einen Sektor.';
+  if(window.Pakete) Pakete.startseite();
+  if($('btnExport')) $('btnExport').style.display = Konsole.export && Konsole.export.knopf === false ? 'none' : '';
   $('homeWarn').textContent = Konsole.fehler.length ? 'Hinweis: ' + Konsole.fehler.join(' · ') : '';
   $('titleTxt').textContent = 'Trainingskonsole';
   $('verTop').textContent = VERSION;

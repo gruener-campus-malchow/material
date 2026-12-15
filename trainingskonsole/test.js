@@ -23,7 +23,7 @@ const TEST = {
   lek: null, auswahl: [], nr: 0, aus: {}, pdfT: null, pdfL: null,
 
   /* ---------- Auswahl der Aufgaben ---------- */
-  alle(){ return POOL.filter(q => q.c === catOf(this.lek)); },
+  alle(){ return POOL.filter(q => q.c === catOf(this.lek) && q.t !== 'abi'); },   // Abitur-Schnipsel (abitur.js) haben eigenes Material, nicht im Test-PDF
   pool(){ return this.alle().filter(q => this.aus[q.t] !== false); },
   mischen(q){
     // Reihenfolge der Antworten bzw. Schritte für das Blatt festlegen

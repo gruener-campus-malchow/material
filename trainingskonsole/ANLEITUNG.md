@@ -9,6 +9,15 @@ trainingskonsole/
 ├── zertifikat.js              Lernzertifikat (Aktivität der letzten 24 h, PDF, Mail)
 ├── test.js                    Test als PDF zu einer Lektion (Testbogen + Lösungen, für Lehrkräfte)
 ├── auswertung.html             Auswertung gesammelter Zertifikate im Browser (für Lehrkräfte)
+├── operatoren.js              zentrale Operatorenliste (IQB/KMK) mit Erklärung beim Überfahren
+├── abitur.js                  Aufgabentyp „abi“ (Abitur-Schnipsel mit Quelle, Material, BE)
+├── pakete.js                  Quadranten-Pakete (.lkq) laden, prüfen, im Browser speichern
+├── fehler.js                  Knopf „Fehler melden“ (E-Mail + JSON-Datei)
+├── scorm.js                   Punkte-Rückmeldung, wenn die Konsole als SCORM-Paket in Moodle läuft
+├── export.js                  Export für Moodle: SCORM 1.2, Moodle-XML, Paketdatei
+├── PAKETFORMAT.md             genaue Beschreibung des Paketformats (für Autorinnen und Autoren)
+├── pakete/
+│   └── felder-lk12.lkq         Beispielpaket (Sektor „Felder LK 12“ umgewandelt)
 ├── quadranten/
 │   ├── verzeichnis.js          Liste der Quadranten und Sektoren
 │   ├── verzeichnis.php         optional: findet Sektoren auf PHP-Servern automatisch
@@ -21,7 +30,9 @@ trainingskonsole/
 └── werkzeuge/
     ├── pruefe-sektor.js        prüft Sektor-Dateien auf Fehler (Node.js)
     ├── browsertest.py          spielt alle Sektoren im Browser durch (Playwright)
-    └── zertifikate-auslesen.py liest gesammelte Zertifikate in CSV-Tabellen ein
+    ├── zertifikate-auslesen.py liest gesammelte Zertifikate in CSV-Tabellen ein
+    ├── paket.js                Pakete packen, prüfen, SCORM und Moodle-XML erzeugen (Node.js)
+    └── fehlermeldungen-auslesen.py  liest gesammelte Fehlermeldungen in CSV/Markdown ein
 ```
 
 ## Starten
@@ -72,10 +83,77 @@ Bei Auswahl-Aufgaben steht die **richtige Antwort immer an erster Stelle**. Die 
 | Puzzle | `pz(thema, aufgabe, 'z1\nz2\n…', erklärung, null, [[alternative]])` | Zeilen von Material ordnen. Alternativen als Liste von Indizes, z. B. `[[1,0,2,3]]` |
 | Fehler finden | `bg(thema, ziel, material, fehlerzeile, [korrektur, falsch, …], erklärung)` | Zeile anklicken, dann Korrektur wählen. Halbe Punkte, wenn nur ein Schritt stimmt. |
 | Erklären | `tx(thema, aufgabe, material|null, musterantwort, [checkliste…])` | Selbstbewertung, ab ⅔ der Checkliste richtig |
+| Abitur-Schnipsel | `abi(thema, { id, titel, quelle, kontext, material, teilaufgaben })` | siehe unten; Selbstbewertung nach BE, ab ⅔ gelöst |
 
 Für Informatik gibt es zusätzlich `out(...)` und `val(...)`, bei denen das Prüfwerkzeug die Programmausgabe nachrechnet.
 
 **Material:** Mit `material: { art: 'text' }` erscheinen Rechnungen und Texte in normaler Schrift. Mit `art: 'code'` werden sie als Programmcode mit Umbruch an Punkten und Klammern dargestellt. `ausgabe` legt die Beschriftung des Ergebnis-Kastens in den Lektionen fest, z. B. „Ergebnis“ oder „Konsole“.
+
+## Abitur-Schnipsel (Aufgabentyp `abi`)
+
+Eine Abiturklausur wird in sinnvolle **Schnipsel** zerlegt: ein Ausschnitt mit eigenem Material (Text, Bild, Tabelle, Diagramm) und einer oder mehreren Teilaufgaben. Jeder Schnipsel ist eine Aufgabe im Pool. Vollständiges Format mit Beispiel: `PAKETFORMAT.md`.
+
+- **Quelle ist Pflicht und immer sichtbar** (über dem Schnipsel, im Logbuch, in Fehlermeldungen und Exporten): `quelle: { jahr, kurs: 'GK'|'LK', termin: 'HT'|'NT'|'Pool', dokument, aufgabe, seite, herausgeber, niveau, url }`.
+- Je Teilaufgabe: `nr`, `text` (HTML), `be`, `afb`, `operator`, `erwartung` (Erwartungshorizont, HTML), optional `kriterien: [{ text, be }]`. Mit Kriterien hakt der Trainee ab, ohne Kriterien vergibt er sich 0 … be BE selbst.
+- Material `typ`: `text` (HTML), `bild` (`inhalt` = data:-URL oder `medien:schlüssel`), `tabelle` (`inhalt: { head, rows }`), `diagramm` (`inhalt: { x, y, reihen: [{ name, punkte: [[x, y], …], linie }] }`, wird als SVG gezeichnet).
+- In Missionen über `mission.formate.abi` (feste Anzahl), in Mini-Check und Themen-Training über das Thema. Zeit im Einsatz: 90 s je BE, mindestens 3 min. Im Test als PDF sind Schnipsel nicht enthalten.
+
+### Operatoren
+
+Die Liste steht zentral in `operatoren.js`. Grundlage ist der IQB/KMK-„Grundstock von Operatoren“ für Biologie, Chemie und Physik (Stand 31.03.2022), ergänzt um in Berlin gebräuchliche Operatoren wie *bestimmen*, *zeigen/nachweisen* und *aufbauen*. Die Konsole erkennt Operatoren im Text von Abitur-Schnipseln automatisch („Berechnen Sie“, „Leiten Sie … her“, „Geben Sie … an“, auch Du-Form) und erklärt sie beim Überfahren, Antippen oder per Tastatur (Tab). Explizit markieren: `<span class="op" data-op="herleiten">Leiten Sie</span>`.
+
+In Lektionen zeigt der Baustein `{ h: 'Operatoren', operatoren: true }` die ganze Tabelle; `operatoren: ['III']` nur einen Anforderungsbereich, `operatoren: ['berechnen', 'erläutern']` nur diese. Mit `opMarkieren: true` an einer Lektion werden auch dort Operatoren im Text erklärt.
+
+## Quadranten-Pakete (.lkq)
+
+Damit Konsole und Inhalte getrennt weitergegeben werden können, lässt sich ein ganzer Quadrant (Sektoren, Lektionen, Aufgaben, Lösungen, Bilder) als **eine Datei** speichern, z. B. `abitur-physik.lkq`. Die Konsole kann öffentlich liegen, die Pakete gibt man nur an die eigenen Kurse (z. B. als Datei im Moodle-Kurs).
+
+- **Laden:** Startseite → **Quadrant laden …** oder die Datei ins Fenster ziehen. Funktioniert auch per Doppelklick (file://), ohne Server. Das Paket bleibt im Browser gespeichert (IndexedDB) und wird **nicht übertragen**. „Entfernen“ (zweimal klicken) löscht es wieder.
+- **Fest einbinden:** Paket mit `node werkzeuge/paket.js js datei.lkq` in `datei.lkq.js` umwandeln, in `quadranten/` legen und in `verzeichnis.js` unter `pakete: ['datei.lkq.js']` eintragen.
+- **Sortierung:** Sektoren mit `gruppe` (z. B. `'Q1'` … `'Q4'`) erscheinen unter einer Überschrift je Gruppe, `reihenfolge` sortiert innerhalb.
+- **Stabile Aufgaben-IDs:** Jede Aufgabe im Paket hat eine feste `id` (z. B. `abi-2015-gk-ht-2.1`); bei Änderungen wird `rev` hochgezählt. Aufgaben in Sektor-Dateien ohne `id` bekommen automatisch eine Prüfsumme aus dem Inhalt.
+- **Sicherheit:** HTML aus Paketen wird beim Laden bereinigt (keine Skripte, keine Ereignis-Attribute, keine externen Bilder). Ein Schutz vor dem Weitergeben ist das nicht: Wer die Datei hat, kann sie lesen. Den Zugang steuert der Moodle-Kurs.
+
+Werkzeug (Node.js):
+
+```bash
+node werkzeuge/paket.js packen quadranten/physik/felder-lk12.js        # Sektor-Datei → pakete/felder-lk12.lkq
+node werkzeuge/paket.js pruefen pakete/abitur-physik.lkq                # IDs, Quellen, BE, Bilder, Mission prüfen
+node werkzeuge/paket.js js pakete/abitur-physik.lkq                     # → abitur-physik.lkq.js
+```
+
+## Export für Moodle / Lernraum Berlin (für Lehrkräfte)
+
+Startseite → **Für Moodle exportieren …**, Sektoren auswählen (auch aus geladenen Paketen):
+
+- **SCORM-Paket (ZIP):** Konsole + gewählte Sektoren. Standard ist **ein Paket je Sektor**, damit man in Moodle genau die Sektoren als Aktivität anlegt, die gerade gebraucht werden; abgewählt kommen alle gewählten Sektoren in ein Paket. In Moodle: Aktivität **SCORM-Paket** anlegen, ZIP hochladen. Bei genau einem Sektor startet die Konsole direkt im Briefing. Unter file:// fragt der Browser einmal nach dem Ordner `trainingskonsole` (die Dateien werden nur gelesen).
+  - **Bewertung:** Gewertet werden Runden mit mindestens 8 Aufgaben (Mission, Themen-Training; nicht Duell, nicht Mini-Check). Ergebnis = erreichte Punkte in Prozent (Teilpunkte bei Erklär- und Abituraufgaben anteilig). Moodle bekommt das **beste** Ergebnis (`cmi.core.score.raw`); ab der Bestehensgrenze (Standard 60 %) „bestanden“, sonst „unvollständig“. Test-PDF und Export sind im SCORM-Paket ausgeblendet.
+- **Moodle-XML-Fragen:** Auswahl, Wahr/falsch, Erklären (Freitext mit Bewertungshinweis) und Abitur-Schnipsel (Freitext, Punkte = BE, Erwartungshorizont als Bewertungshinweis, Bilder eingebettet). Kategorie je Quadrant/Sektor/Thema. Zeile finden, Reihenfolge, Puzzle und Fehler finden lassen sich nicht übertragen und werden gezählt. In Moodle: Fragensammlung → Import → „Moodle XML“.
+- **Paketdatei (.lkq):** die gewählten Sektoren als Paket, z. B. um nur einen Teil weiterzugeben.
+
+Auf Schülergeräten den Knopf ausblenden: `export: { knopf: false }` in `verzeichnis.js`. Dasselbe per Kommandozeile:
+
+```bash
+node werkzeuge/paket.js scorm pakete/abitur-physik.lkq --einzeln -o export/      # ein ZIP je Sektor
+node werkzeuge/paket.js scorm pakete/abitur-physik.lkq --sektor abi-q1-felder     # nur ein Sektor
+node werkzeuge/paket.js moodle pakete/abitur-physik.lkq -o export/fragen.xml
+```
+
+## Fehler melden
+
+Bei jeder Aufgabe (während der Runde und im Logbuch danach) gibt es den Knopf **Fehler melden**. Die Runde pausiert. Der Trainee wählt die Art, beschreibt den Fehler kurz und **trägt die Empfänger-Adresse selbst ein** (wird für das nächste Mal im Browser gemerkt).
+
+- **E-Mail erstellen** öffnet das Mailprogramm mit Betreff `[LernKonsole] Fehler in quadrant/sektor/aufgaben-id`, lesbarem Text (Sektor, Version, Quelle, Aufgabentext, Beschreibung) und am Ende einem JSON-Block für die automatische Auswertung.
+- **Als Datei speichern** lädt `fehler_<sektor>_<aufgabe>_<zeit>.json` herunter. **In Ordner speichern …** (Chrome/Edge) schreibt direkt in einen gewählten Ordner, z. B. einen Sammelordner für Meldungen.
+- Alle Meldungen bleiben zusätzlich im Browser; „Alle … Meldungen herunterladen“ speichert sie in einer Datei.
+- Eindeutige Zuordnung: `quadrant/sektor/aufgaben-id` + Sektor-Version + `rev` (+ Paket-Version und Quelle bei Abitur-Schnipseln).
+- Ausblenden: `fehler: { knopf: false }` in `verzeichnis.js`.
+
+**Gesammelt auswerten:** Meldungen (`.json`) und/oder gespeicherte Mails (`.eml`) in einen Ordner legen und
+
+    python3 werkzeuge/fehlermeldungen-auslesen.py ORDNER
+
+Ergebnis: `fehlermeldungen.csv`, `fehlermeldungen.md` (nach Aufgabe gruppiert, gut zum Übergeben an Claude) und `fehlermeldungen-gesamt.json`. Doppelte Meldungen zählen einmal.
 
 ## Mission
 
@@ -100,7 +178,7 @@ Die Summe ist die Länge einer Mission, hier 12. Pro Thema sollte es mindestens 
 
 - Fortschritt, Rekorde und abgeschlossene Lektionen werden **pro Sektor** im Browser des Geräts gespeichert. Scan-Energie und Aufrüstungen gelten gerätweit.
 - Der Sektor *JavaScript & Events* nutzt `speicher: 'js07'`. So bleibt der Fortschritt aus den früheren Fassungen JS-09.x erhalten.
-- Die Konsole hat eine eigene Version (`TK-1.0`, in `konsole.js`), jeder Sektor ebenfalls (`version: 'PH-1.0'`). Das Briefing zeigt beide an.
+- Die Konsole hat eine eigene Version (`TK-1.1`, in `konsole.js`), jeder Sektor ebenfalls (`version: 'PH-1.0'`). Das Briefing zeigt beide an.
 
 ## Prüfen
 

@@ -17,6 +17,14 @@ Konsole.verzeichnis({
   zertifikat: { mail: '' },
   // Test als PDF: Knopf „Test erstellen“ in den Lektionen (für Lehrkräfte). false blendet ihn aus, z. B. auf Schülergeräten.
   test: { knopf: true },
+  // Fehler melden: Knopf bei jeder Aufgabe. false blendet ihn aus.
+  fehler: { knopf: true },
+  // Export für Moodle (SCORM, Moodle-XML, Paketdatei) auf der Startseite. false blendet den Knopf aus, z. B. auf Schülergeräten.
+  export: { knopf: true },
+  // Fest eingebundene Quadranten-Pakete (.lkq.js, liegen im Ordner quadranten/). Pakete können auch per „Quadrant laden“ kommen.
+  pakete: [
+    // 'abitur-physik.lkq.js'
+  ],
   quadranten: [
     {
       id: 'informatik',

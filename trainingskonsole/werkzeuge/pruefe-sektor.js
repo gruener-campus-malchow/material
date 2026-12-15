@@ -22,7 +22,8 @@ function baukasten(def){
     val(c, name, code, a, e){ return A.mc(c, 'Welchen Wert hat die Variable ' + name + ' am Ende?', code, a, e, {v:name}); },
     pz(c, task, code, e, out, alts){ return A.add({c, t:'puzzle', q: task, a: code.split('\n'), e, out, alts}); },
     bg(c, goal, code, k, fixes, e, want){ return A.add({c, t:'bug', q: goal, code, k:[k], a: fixes, kf:0, e, want}); },
-    tx(c, q, code, model, chk){ return A.add({c, t:'text', q, code, model, chk, e: model}); }
+    tx(c, q, code, model, chk){ return A.add({c, t:'text', q, code, model, chk, e: model}); },
+    abi(c, o){ return A.add(Object.assign({c, t:'abi', q: o.titel || (o.teilaufgaben || []).map(t => t.text).join(' ')}, o)); }
   };
   Object.assign(A, {auswahl:A.mc, wahrFalsch:A.tf, zeileFinden:A.ln, reihenfolge:A.od, puzzle:A.pz, fehlerFinden:A.bg, erklaeren:A.tx});
   return A;
@@ -54,6 +55,7 @@ function pruefe(def, datei){
   pool.forEach((q, i) => {
     const wo = '#' + (i+1) + ' (' + q.t + ', „' + String(q.q).slice(0, 50) + '…“)';
     if(!themen.includes(q.c)) F.push(wo + ': unbekanntes Thema „' + q.c + '“.');
+    if(q.t === 'abi'){ if(!q.quelle || !q.quelle.jahr || !q.quelle.dokument) F.push(wo + ': Quellenangabe fehlt (quelle.jahr, kurs, termin, dokument).'); if(!(q.teilaufgaben || []).length) F.push(wo + ': keine teilaufgaben.'); return; }   // genaue Prüfung: werkzeuge/paket.js pruefen
     if(!q.e && q.t !== 'text') W.push(wo + ': keine Erklärung.');
     if(q.t === 'mc' || q.t === 'tf' || q.t === 'bug'){
       if(!Array.isArray(q.a) || q.a.length < 2) F.push(wo + ': weniger als 2 Antworten.');
