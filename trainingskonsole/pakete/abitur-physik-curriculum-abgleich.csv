@@ -43,11 +43,11 @@ abi-2015-lk-ht-a-2;efeld;GK;
 abi-2015-lk-ht-a-3;efeld;GK;
 abi-2015-lk-ht-a-4;efeld;GK;
 abi-2015-lk-ht-a-5;efeld;GK;
-abi-2015-lk-ht-b-1;wechselstrom;entfernt;Wechselstromwiderstände (kapazitiver/induktiver Widerstand, Impedanz, Filter) stehen nicht im Curriculum
-abi-2015-lk-ht-b-2;wechselstrom;entfernt;Wechselstromwiderstände (kapazitiver/induktiver Widerstand, Impedanz, Filter) stehen nicht im Curriculum
-abi-2015-lk-ht-b-3;wechselstrom;entfernt;Wechselstromwiderstände (kapazitiver/induktiver Widerstand, Impedanz, Filter) stehen nicht im Curriculum
-abi-2015-lk-ht-b-4;wechselstrom;entfernt;Wechselstromwiderstände (kapazitiver/induktiver Widerstand, Impedanz, Filter) stehen nicht im Curriculum
-abi-2015-lk-ht-b-5;wechselstrom;entfernt;Wechselstromwiderstände (kapazitiver/induktiver Widerstand, Impedanz, Filter) stehen nicht im Curriculum
+abi-2015-lk-ht-b-1;wechselstrom;plus;"Wechselstromwiderstände und Impedanz (Zusatzthema; nicht im Curriculum, im LK-Material des GCM behandelt)"
+abi-2015-lk-ht-b-2;wechselstrom;plus;"Wechselstromwiderstände und Impedanz (Zusatzthema; nicht im Curriculum, im LK-Material des GCM behandelt)"
+abi-2015-lk-ht-b-3;wechselstrom;plus;"Wechselstromwiderstände und Impedanz (Zusatzthema; nicht im Curriculum, im LK-Material des GCM behandelt)"
+abi-2015-lk-ht-b-4;wechselstrom;plus;"Wechselstromwiderstände und Impedanz (Zusatzthema; nicht im Curriculum, im LK-Material des GCM behandelt)"
+abi-2015-lk-ht-b-5;wechselstrom;plus;"Wechselstromwiderstände und Impedanz (Zusatzthema; nicht im Curriculum, im LK-Material des GCM behandelt)"
 abi-2015-lk-ht-c-1;photon;GK;
 abi-2015-lk-ht-c-2;photon;GK;
 abi-2015-lk-ht-c-3;photon;GK;
@@ -127,7 +127,7 @@ abi-2016-lk-ht-b-1;schwingung;GK;
 abi-2016-lk-ht-b-2;schwingung;GK;
 abi-2016-lk-ht-b-3;schwingung;GK;
 abi-2016-lk-ht-b-4;schwingung;GK;
-abi-2016-lk-ht-b-5;schwingung;entfernt;"Experiment über Scheinwiderstand im Wechselstromkreis; Wechselstromwiderstände (kapazitiver/induktiver Widerstand, Impedanz, Filter) stehen nicht im Curriculum"
+abi-2016-lk-ht-b-5;schwingung;plus;Scheinwiderstand im Wechselstromkreis (Zusatzthema Impedanz)
 abi-2016-lk-ht-c-1;teilchen;GK;
 abi-2016-lk-ht-c-2;teilchen;GK;
 abi-2016-lk-ht-c-3;teilchen;GK;
@@ -143,11 +143,11 @@ abi-2016-lk-nt-a-2;efeld;GK;
 abi-2016-lk-nt-a-3;efeld;GK;
 abi-2016-lk-nt-a-4;efeld;GK;
 abi-2016-lk-nt-a-5;efeld;GK;
-abi-2016-lk-nt-b-1;induktion;GK; · verschoben nach induktion
-abi-2016-lk-nt-b-2;wechselstrom;entfernt;Wechselstromwiderstände (kapazitiver/induktiver Widerstand, Impedanz, Filter) stehen nicht im Curriculum
-abi-2016-lk-nt-b-3;wechselstrom;entfernt;Wechselstromwiderstände (kapazitiver/induktiver Widerstand, Impedanz, Filter) stehen nicht im Curriculum
-abi-2016-lk-nt-b-4;wechselstrom;entfernt;Wechselstromwiderstände (kapazitiver/induktiver Widerstand, Impedanz, Filter) stehen nicht im Curriculum
-abi-2016-lk-nt-b-5;wechselstrom;entfernt;Wechselstromwiderstände (kapazitiver/induktiver Widerstand, Impedanz, Filter) stehen nicht im Curriculum
+abi-2016-lk-nt-b-1;wechselstrom;plus;"Wechselstromwiderstände und Impedanz (Zusatzthema; nicht im Curriculum, im LK-Material des GCM behandelt)"
+abi-2016-lk-nt-b-2;wechselstrom;plus;"Wechselstromwiderstände und Impedanz (Zusatzthema; nicht im Curriculum, im LK-Material des GCM behandelt)"
+abi-2016-lk-nt-b-3;wechselstrom;plus;"Wechselstromwiderstände und Impedanz (Zusatzthema; nicht im Curriculum, im LK-Material des GCM behandelt)"
+abi-2016-lk-nt-b-4;wechselstrom;plus;"Wechselstromwiderstände und Impedanz (Zusatzthema; nicht im Curriculum, im LK-Material des GCM behandelt)"
+abi-2016-lk-nt-b-5;wechselstrom;plus;"Wechselstromwiderstände und Impedanz (Zusatzthema; nicht im Curriculum, im LK-Material des GCM behandelt)"
 abi-2016-lk-nt-c-1;quanten;GK;
 abi-2016-lk-nt-c-2;quanten;GK;
 abi-2016-lk-nt-c-3;quanten;GK;
@@ -203,11 +203,11 @@ abi-2017-lk-ht-a-2;grav;GK;
 abi-2017-lk-ht-a-3;grav;LK;Arbeit und Energie im Gravitationsfeld
 abi-2017-lk-ht-a-4;grav;GK;
 abi-2017-lk-ht-a-5;grav;GK;
-abi-2017-lk-ht-b-1;wechselstrom;entfernt;Wechselstromwiderstände (kapazitiver/induktiver Widerstand, Impedanz, Filter) stehen nicht im Curriculum
-abi-2017-lk-ht-b-2;wechselstrom;entfernt;Wechselstromwiderstände (kapazitiver/induktiver Widerstand, Impedanz, Filter) stehen nicht im Curriculum
-abi-2017-lk-ht-b-3;wechselstrom;entfernt;Wechselstromwiderstände (kapazitiver/induktiver Widerstand, Impedanz, Filter) stehen nicht im Curriculum
-abi-2017-lk-ht-b-4;wechselstrom;entfernt;Wechselstromwiderstände (kapazitiver/induktiver Widerstand, Impedanz, Filter) stehen nicht im Curriculum
-abi-2017-lk-ht-b-5;wechselstrom;entfernt;Wechselstromwiderstände (kapazitiver/induktiver Widerstand, Impedanz, Filter) stehen nicht im Curriculum
+abi-2017-lk-ht-b-1;wechselstrom;plus;"Wechselstromwiderstände und Impedanz (Zusatzthema; nicht im Curriculum, im LK-Material des GCM behandelt)"
+abi-2017-lk-ht-b-2;wechselstrom;plus;"Wechselstromwiderstände und Impedanz (Zusatzthema; nicht im Curriculum, im LK-Material des GCM behandelt)"
+abi-2017-lk-ht-b-3;wechselstrom;plus;"Wechselstromwiderstände und Impedanz (Zusatzthema; nicht im Curriculum, im LK-Material des GCM behandelt)"
+abi-2017-lk-ht-b-4;wechselstrom;plus;"Wechselstromwiderstände und Impedanz (Zusatzthema; nicht im Curriculum, im LK-Material des GCM behandelt)"
+abi-2017-lk-ht-b-5;wechselstrom;plus;"Wechselstromwiderstände und Impedanz (Zusatzthema; nicht im Curriculum, im LK-Material des GCM behandelt)"
 abi-2017-lk-ht-c-1;photon;GK;
 abi-2017-lk-ht-c-2;photon;GK;
 abi-2017-lk-ht-c-3;photon;GK;

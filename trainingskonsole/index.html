@@ -364,6 +364,26 @@
     .opt .k{flex-basis:40px}
   }
 
+  /* ---------- Optionen (TK-1.2) ---------- */
+  .osek{border-left:8px solid var(--b);background:#0c0c14;border-radius:0 18px 18px 0;padding:10px 16px 14px;margin:0 0 14px;max-width:880px}
+  .osek h3{margin-bottom:6px}
+  .osek.gefahr{border-left-color:var(--r);background:#170b0b}
+  .osek.gefahr h3{color:var(--r)}
+  .osek .pkliste{margin-bottom:0}
+  .osek .pk.vi{border-left-color:var(--o)}
+  .vstand{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--y);margin-left:4px}
+  .vstand.ok{color:var(--g)}
+  #optVorinst .pkliste{margin-bottom:10px}
+  .ofeld{display:flex;flex-wrap:wrap;gap:0 18px}
+  .ofeld label.zl{display:flex;flex-direction:column;gap:4px;color:var(--l);text-transform:uppercase;letter-spacing:1.5px;font-size:13px;flex:1 1 260px;max-width:420px;margin:0 0 12px}
+  .ofeld input{background:#0d0d18;color:var(--p);border:3px solid var(--l);border-radius:0 18px 18px 0;padding:8px 12px;font:16px "Helvetica Neue",Arial,sans-serif}
+  .ofeld input:focus{outline:none;border-color:var(--o)}
+  #scrOptionen .hinweis{font-family:"Helvetica Neue",Arial,sans-serif;font-size:14px;color:var(--y);min-height:1em}
+  .dlg .box.gefahr{border-color:var(--r)}
+  .dlg .box.gefahr h2{color:var(--r)}
+  #loeschDlg ul{font-family:"Helvetica Neue",Arial,sans-serif;font-stretch:normal;color:#ddd;padding-left:20px}
+  body.ohne-test #lesTest,body.ohne-fehler #btnMelden,body.ohne-fehler .melde,body.ohne-export #optExport{display:none!important}
+
   /* ---------- Pakete, Abitur-Schnipsel, Operatoren, Fehler melden, Export (TK-1.1) ---------- */
   body.drop::after{content:"Paketdatei hier ablegen";position:fixed;inset:10px;border:4px dashed var(--t);border-radius:30px;display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--t);background:rgba(0,0,0,.75);z-index:50;pointer-events:none;letter-spacing:2px;text-transform:uppercase}
   .pkliste{display:flex;flex-direction:column;gap:6px;margin:6px 0 12px}
@@ -441,6 +461,7 @@
     <div class="blk c2 btn" id="sArchiv" title="Lektionen öffnen"><span>Lektionen</span><b id="sArchivV">0/9</b></div>
     <div class="blk c4 btn" id="sScan" title="Asteroiden-Scan öffnen"><span>Scan-Energie</span><b id="sScanV">0</b></div>
     <div class="blk c1 btn" id="sZert" title="Lernzertifikat der letzten 24 Stunden"><span>Zertifikat</span><b id="sZertV">0 min</b></div>
+    <div class="blk c3 btn" id="sOpt" title="Quadranten laden, Export für Moodle, Einstellungen, Daten löschen"><span>Optionen</span><b class="sm">Laden · Export</b></div>
     <div class="blk c5 grow btn" id="sSound" title="Ton an/aus"><span>Ton</span><b id="sSoundV">An</b></div>
   </aside>
 
@@ -455,7 +476,7 @@
       <div class="alist" id="quadList"></div>
       <div id="sekList"></div>
       <div id="homePakete"></div>
-      <div class="row" style="margin-top:10px"><button class="pill y" id="btnExport" title="SCORM-Paket, Moodle-XML-Fragen oder Paketdatei erzeugen (für Lehrkräfte)">Für Moodle exportieren …</button></div>
+      <p class="muted sm">Quadranten laden, für Moodle exportieren und Einstellungen: Knopf <b>Optionen</b> am linken Rand. Paketdateien (.lkq) kannst du auch einfach ins Fenster ziehen.</p>
       <p class="muted" id="homeWarn"></p>
     </section>
 
@@ -627,6 +648,62 @@
       <div class="review" id="endReview"></div>
     </section>
 
+    <!-- Optionen (optionen.js) -->
+    <section class="screen" id="scrOptionen">
+      <p class="kicker">Optionen</p>
+      <h2>Einstellungen und Werkzeuge</h2>
+      <p class="hinweis" id="optHinweis" role="status"></p>
+
+      <div class="osek">
+        <h3>Quadranten laden</h3>
+        <div id="optPakete"></div>
+      </div>
+
+      <div class="osek" id="optVorinst">
+        <h3>Vorinstallierte Pakete laden</h3>
+        <p class="muted sm">Diese Pakete werden mit der Konsole ausgeliefert, aber erst geladen, wenn du sie brauchst. Ein Klick übernimmt sie in diesen Browser.</p>
+        <div id="optVorinstListe"><p class="muted sm">Liste wird gelesen …</p></div>
+      </div>
+
+      <div class="osek" id="optExport">
+        <h3>Export für Moodle</h3>
+        <p class="muted sm">Für Lehrkräfte: <b>SCORM</b> (eine Moodle-Aktivität je Sektor, Punkte ins Bewertungsbuch), <b>Moodle-XML</b> (Fragen für die Fragensammlung) oder <b>Paketdatei</b> (.lkq, lässt sich mit „Quadrant laden“ in jede Konsole laden).</p>
+        <div class="row"><button class="pill y" id="btnExport" title="SCORM-Paket, Moodle-XML-Fragen oder Paketdatei erzeugen">Für Moodle exportieren …</button></div>
+      </div>
+
+      <div class="osek">
+        <h3>Fehlermeldungen</h3>
+        <p class="muted sm">Wird beim Knopf „Fehler melden“ vorausgefüllt.</p>
+        <div class="ofeld">
+          <label class="zl">Empfänger (E-Mail-Adresse der Lehrkraft)<input id="optFehlerAn" type="email" maxlength="120" autocomplete="off"></label>
+          <label class="zl">Dein Name (freiwillig)<input id="optFehlerName" maxlength="60" autocomplete="off"></label>
+        </div>
+        <div class="row"><button class="pill t" id="optFehlerAlle">Gesammelte Meldungen herunterladen</button><button class="mini" id="optFehlerLeer">Liste leeren</button></div>
+      </div>
+
+      <div class="osek">
+        <h3>Knöpfe auf diesem Gerät</h3>
+        <p class="muted sm">Gilt nur für diesen Browser, z. B. um Lehrkraft-Werkzeuge auf Schülergeräten auszublenden.</p>
+        <div id="optKnoepfe"></div>
+      </div>
+
+      <div class="osek">
+        <h3>Lernstand</h3>
+        <p class="muted sm" id="optSpeicher"></p>
+        <p class="muted sm">Alles bleibt nur in diesem Browser. Mit einer Sicherung lässt sich der Lernstand auf einen anderen Rechner oder Browser mitnehmen.</p>
+        <div class="row"><button class="pill t" id="optSichern">Lernstand sichern …</button><button class="pill l" id="optLaden">Lernstand wiederherstellen …</button></div>
+        <input type="file" id="optLernstandDatei" accept=".json,application/json" hidden>
+      </div>
+
+      <div class="osek gefahr">
+        <h3>Trainingssession löschen</h3>
+        <p class="sm">Löscht <b>alle Daten der Konsole in diesem Browser</b>: Fortschritt, Bestwerte, gelesene Lektionen, den Lernverlauf für das Zertifikat, gesammelte Fehlermeldungen und Einstellungen – auf Wunsch auch die geladenen Quadranten-Pakete. Das lässt sich nicht rückgängig machen. Sinnvoll an geteilten Rechnern oder zum Neustart.</p>
+        <div class="row"><button class="pill r" id="optLoeschen">Trainingssession löschen …</button></div>
+      </div>
+
+      <div class="row" style="margin-top:18px"><button class="pill l" id="optZurueck">Zurück</button></div>
+    </section>
+
     <!-- Zertifikat (zertifikat.js) -->
     <section class="screen" id="scrZert">
       <p class="kicker">Lernzertifikat · letzte 24 Stunden</p>
@@ -708,6 +785,23 @@
   </div>
 </div>
 
+<!-- Trainingssession löschen (optionen.js) -->
+<div class="dlg" id="loeschDlg" role="alertdialog" aria-modal="true" aria-labelledby="ldTitel">
+  <div class="box gefahr">
+    <h2 id="ldTitel">Trainingssession wirklich löschen?</h2>
+    <p class="sm">Folgendes wird in diesem Browser <b>endgültig gelöscht</b>:</p>
+    <ul class="sm" id="ldUmfang"></ul>
+    <label class="ck" id="ldPaketeZeile"><input type="checkbox" id="ldPakete" checked><span>Geladene Quadranten-Pakete ebenfalls entfernen</span></label>
+    <p class="sm">Tipp: Vorher ein <b>Zertifikat</b> erstellen oder den <b>Lernstand sichern</b>, wenn du die Ergebnisse noch brauchst.</p>
+    <label class="zl">Zur Bestätigung LÖSCHEN eintippen<input id="ldWort" autocomplete="off" spellcheck="false"></label>
+    <p class="hinweis" id="ldHinweis" role="status"></p>
+    <div class="row">
+      <button class="pill r" id="ldLos" disabled>Alles löschen</button>
+      <button class="pill l" id="ldZu">Abbrechen</button>
+    </div>
+  </div>
+</div>
+
 <script src="konsole.js"></script>
 <script src="operatoren.js"></script>
 <script src="abitur.js"></script>
@@ -717,5 +811,6 @@
 <script src="export.js"></script>
 <script src="zertifikat.js"></script>
 <script src="test.js"></script>
+<script src="optionen.js"></script>
 </body>
 </html>

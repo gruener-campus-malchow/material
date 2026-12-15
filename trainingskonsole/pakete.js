@@ -131,7 +131,8 @@ const DB = {
   },
   alle(){ return this.tx('readonly', s => s.getAll()); },
   speichern(e){ return this.tx('readwrite', s => s.put(e)); },
-  loeschen(id){ return this.tx('readwrite', s => s.delete(id)); }
+  loeschen(id){ return this.tx('readwrite', s => s.delete(id)); },
+  leeren(){ return this.tx('readwrite', s => s.clear()); }
 };
 
 /* ---------------- Registrieren ---------------- */
@@ -187,17 +188,21 @@ const Pakete = {
       if(f.size > PAKET_MAX){ meldungen.push(f.name + ': zu groß (' + Math.round(f.size / 1048576) + ' MB).'); continue; }
       let p;
       try{ p = parse(await f.text()); }catch(e){ meldungen.push(f.name + ': kein gültiges JSON (' + e.message + ').'); continue; }
-      const nf = window.Konsole.fehler.length;
-      const r = this.registrieren(p, 'geladen');
-      if(!r.ok){ window.Konsole.fehler.splice(nf); meldungen.push(f.name + ': ' + r.fehler.slice(0, 5).join(' ') + (r.fehler.length > 5 ? ' (+' + (r.fehler.length - 5) + ' weitere Fehler)' : '')); continue; }
-      let gespeichert = true;
-      try{ await DB.speichern({ id: p.id, json: JSON.stringify(p), name: f.name, geladenAm: Date.now() }); }catch(e){ gespeichert = false; }
-      const pk = window.Konsole.pakete[p.id];
-      meldungen.push('„' + pk.titel + '“ geladen: ' + pk.sektoren.length + ' Sektoren' + (gespeichert ? ', im Browser gespeichert.' : '. Achtung: Dieser Browser kann es nicht dauerhaft speichern, beim nächsten Start bitte erneut laden.') +
-        (r.warnungen.length ? ' ' + r.warnungen.length + ' Hinweise beim Prüfen.' : ''));
-      this.zuletzt = p.quadrant.id;
+      meldungen.push((await this.aufnehmen(p, f.name)).meldung);
     }
     return meldungen;
+  },
+  /* geprüftes Paket in die Konsole übernehmen und im Browser speichern (Datei, Drag & Drop, vorinstallierte Pakete) */
+  async aufnehmen(p, name){
+    const nf = window.Konsole.fehler.length;
+    const r = this.registrieren(p, 'geladen');
+    if(!r.ok){ window.Konsole.fehler.splice(nf); return { ok: false, meldung: name + ': ' + r.fehler.slice(0, 5).join(' ') + (r.fehler.length > 5 ? ' (+' + (r.fehler.length - 5) + ' weitere Fehler)' : '') }; }
+    let gespeichert = true;
+    try{ await DB.speichern({ id: p.id, json: JSON.stringify(p), name, geladenAm: Date.now() }); }catch(e){ gespeichert = false; }
+    const pk = window.Konsole.pakete[p.id];
+    this.zuletzt = p.quadrant.id;
+    return { ok: true, meldung: '„' + pk.titel + '“ geladen: ' + pk.sektoren.length + ' Sektoren' + (gespeichert ? ', im Browser gespeichert.' : '. Achtung: Dieser Browser kann es nicht dauerhaft speichern, beim nächsten Start bitte erneut laden.') +
+      (r.warnungen.length ? ' ' + r.warnungen.length + ' Hinweise beim Prüfen.' : '') };
   },
 
   async entfernen(id){
@@ -205,15 +210,23 @@ const Pakete = {
     try{ await DB.loeschen(id); }catch(e){}
   },
 
-  /* ---------------- Oberfläche auf der Startseite ---------------- */
+  /* alle im Browser gespeicherten Pakete entfernen (Optionen → Trainingssession löschen) */
+  async speicherLeeren(){
+    Object.values(window.Konsole.pakete).filter(p => p.herkunft !== 'datei').forEach(p => this.entfernenAusKonsole(p.id));
+    try{ await DB.leeren(); }catch(e){ if(!this.ohneSpeicher) throw e; }
+  },
+
+  /* ---------------- Oberfläche: Optionen-Seite (#optPakete), auf der Startseite nur die Meldung ---------------- */
   startseite(){
-    const box = document.getElementById('homePakete'); if(!box) return;
+    const home = document.getElementById('homePakete');
+    if(home) home.innerHTML = this.meldung ? '<p class="muted sm" role="status">' + this.meldung + '</p>' : '';
+    const box = document.getElementById('optPakete') || home; if(!box) return;
     const K = window.Konsole, liste = Object.values(K.pakete);
-    let h = '<h2 class="agrp">Quadranten-Pakete</h2><div class="row"><button class="pill t" id="pkLaden">Quadrant laden …</button>' +
+    let h = (box === home ? '<h2 class="agrp">Quadranten-Pakete</h2>' : '') + '<div class="row"><button class="pill t" id="pkLaden">Quadrant laden …</button>' +
       '<span class="muted sm">Paketdatei (.lkq) auswählen oder ins Fenster ziehen. Sie bleibt in diesem Browser gespeichert und wird nicht übertragen.</span></div>' +
       '<p class="muted sm" id="pkMeldung" role="status">' + (this.meldung || '') + '</p>';
     if(liste.length) h += '<div class="pkliste">' + liste.map(pk => '<div class="pk"><b>' + esc(pk.titel) + '</b> <span class="muted">' + esc([pk.version, pk.sektoren.length + ' Sektoren', pk.herkunft === 'datei' ? 'fest eingetragen' : 'im Browser gespeichert'].filter(Boolean).join(' · ')) + '</span>' +
-      (pk.lizenz ? '<br><span class="muted sm">' + esc(pk.lizenz) + '</span>' : '') +
+      (pk.lizenz ? (pk.lizenz.length > 120 ? '<details class="sm"><summary class="muted">Lizenz und Quellen</summary><span class="muted">' + esc(pk.lizenz) + '</span></details>' : '<br><span class="muted sm">' + esc(pk.lizenz) + '</span>') : '') +
       (pk.herkunft !== 'datei' ? ' <button class="mini" data-weg="' + esc(pk.id) + '">Entfernen</button>' : '') + '</div>').join('') + '</div>';
     box.innerHTML = h;
     let inp = document.getElementById('pkDatei');
@@ -222,14 +235,19 @@ const Pakete = {
     document.getElementById('pkLaden').addEventListener('click', () => inp.click());
     box.querySelectorAll('[data-weg]').forEach(b => b.addEventListener('click', async () => {
       if(b.dataset.sicher !== '1'){ b.dataset.sicher = '1'; b.textContent = 'Wirklich entfernen?'; return; }
-      await this.entfernen(b.dataset.weg); this.meldung = 'Paket entfernt.'; showHome();
+      await this.entfernen(b.dataset.weg); this.meldung = 'Paket entfernt.'; this.nachAenderung();
     }));
   },
   async verarbeiten(files){
     if(!files.length) return;
     const m = await this.dateien(files);
     this.meldung = m.map(esc).join('<br>');
-    showHome(this.zuletzt);
+    this.nachAenderung(this.zuletzt);
+  },
+  // Optionen-Seite offen: dort bleiben und neu zeichnen; sonst Startseite mit dem geladenen Quadranten
+  nachAenderung(q){
+    const opt = document.getElementById('scrOptionen');
+    if(opt && opt.classList.contains('on') && window.OPT) OPT.zeichnen(); else showHome(q);
   }
 };
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }

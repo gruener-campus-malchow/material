@@ -80,7 +80,7 @@ function paketeFuer(ids, K){
 }
 
 /* ---------------- SCORM 1.2 ---------------- */
-const KONSOLE_DATEIEN = ['index.html', 'konsole.js', 'operatoren.js', 'abitur.js', 'pakete.js', 'fehler.js', 'scorm.js', 'zertifikat.js', 'test.js', 'export.js'];
+const KONSOLE_DATEIEN = ['index.html', 'konsole.js', 'operatoren.js', 'abitur.js', 'pakete.js', 'fehler.js', 'scorm.js', 'zertifikat.js', 'test.js', 'export.js', 'optionen.js'];
 const xml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
 function manifest(id, titel, dateien, mastery){
   return '<?xml version="1.0" encoding="UTF-8"?>\n' +

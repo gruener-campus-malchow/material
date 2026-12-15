@@ -1,6 +1,5 @@
 # Trainingskonsole – Anleitung
 
-
 Die Trainingskonsole ist ein Lernspiel, das nur aus HTML und JavaScript besteht. Die **Konsole** ist für alle Fächer gleich. Die Inhalte liegen als **Sektoren** in Ordnern, und jeder Ordner gehört zu einem Fach, einem **Quadranten**.
 
 ```
@@ -179,7 +178,7 @@ Die Summe ist die Länge einer Mission, hier 12. Pro Thema sollte es mindestens 
 
 - Fortschritt, Rekorde und abgeschlossene Lektionen werden **pro Sektor** im Browser des Geräts gespeichert. Scan-Energie und Aufrüstungen gelten gerätweit.
 - Der Sektor *JavaScript & Events* nutzt `speicher: 'js07'`. So bleibt der Fortschritt aus den früheren Fassungen JS-09.x erhalten.
-- Die Konsole hat eine eigene Version (`TK-1.1`, in `konsole.js`), jeder Sektor ebenfalls (`version: 'PH-1.0'`). Das Briefing zeigt beide an.
+- Die Konsole hat eine eigene Version (`TK-1.2`, in `konsole.js`), jeder Sektor ebenfalls (`version: 'PH-1.0'`). Das Briefing zeigt beide an.
 
 ## Prüfen
 
@@ -258,3 +257,24 @@ Aufbau (Formatversion 2; neue Felder werden nur ergänzt, bei Umbauten steigt `v
 ```
 
 Zeiten stehen in UTC (ISO 8601), Dauern in ganzen Minuten. `miniCheck` ist `"bestanden"`, `"nicht bestanden"` oder `null`; `bestanden` gibt es nur bei Mini-Checks. Der Prüfcode ist eine Prüfsumme über die übrigen Daten (Schlüssel sortiert, ohne Leerraum, `pruefcode` leer) – kein Fälschungsschutz, aber ein Hinweis auf nachträgliche Änderungen.
+
+
+## Optionen (TK-1.2)
+
+Knopf **Optionen** am linken Rand, direkt unter „Zertifikat“. Die Seite bündelt:
+
+- **Quadranten laden**: Paketdatei (.lkq) auswählen oder ins Fenster ziehen (Drag & Drop geht weiterhin überall), geladene Pakete ansehen und entfernen.
+- **Vorinstallierte Pakete laden**: Pakete, die mit der Konsole im Ordner `pakete/` ausgeliefert werden, aber nicht beim Start geladen werden (anders als `verzeichnis.js → pakete`). Ein Klick auf „Laden“ (oder „Alle noch fehlenden laden“) übernimmt sie in den Browser wie „Quadrant laden“. Ist eine neuere Version ausgeliefert, steht dort „Aktualisieren“. Die Liste steht in `pakete/vorinstalliert.js`:
+  ```js
+  Konsole.vorinstalliert([
+    { datei: 'abitur-physik-q1.lkq.js', id: 'abitur-physik-q1', version: 'AP-1.2', titel: '…', beschreibung: '', sektoren: 1, aufgaben: 109, groesse: 7645249 }
+  ]);
+  ```
+  Nur `datei` ist Pflicht; `id` und `version` zeigen, ob das Paket schon geladen bzw. aktuell ist. Unter file:// kann der Browser keine .lkq-Dateien nachladen, deshalb liegen die Pakete zusätzlich als `.lkq.js` vor. Beides erzeugt `node werkzeuge/vorinstalliert.js pakete/a.lkq pakete/b.lkq …` (neue Liste) bzw. ohne Angaben (bestehende Liste neu aufbauen, z. B. nach einer neuen Paketversion).
+- **Export für Moodle**: SCORM je Sektor, Moodle-XML, Paketdatei (wie bisher, nur nicht mehr auf der Startseite).
+- **Fehlermeldungen**: Empfänger-Adresse und Name voreinstellen, gesammelte Meldungen als JSON herunterladen oder die Liste leeren.
+- **Knöpfe auf diesem Gerät**: Test-PDF-Knopf, Fehler-melden-Knopf und Export-Bereich nur für diesen Browser ausblenden (localStorage `tk_optionen`). Was in `quadranten/verzeichnis.js` mit `knopf:false` abgeschaltet ist, bleibt aus.
+- **Lernstand sichern / wiederherstellen**: alle Einträge der Konsole (`tk_…`) als `lernstand_DATUM.json`; Format `lernkonsole-lernstand`, Version 1. Pakete sind nicht enthalten.
+- **Trainingssession löschen**: löscht alle Daten der Konsole in diesem Browser (localStorage/sessionStorage `tk_…` und alte `js07_…`, auf Wunsch auch die gespeicherten Pakete in IndexedDB). Sicherheitsabfrage: Dialog mit Aufzählung, Bestätigung durch Eintippen von LÖSCHEN. Andere Daten derselben Herkunft (z. B. andere lokale HTML-Seiten) bleiben unberührt. Danach startet die Konsole neu.
+
+Code: `optionen.js` (Bildschirm `#scrOptionen`, Dialog `#loeschDlg`).

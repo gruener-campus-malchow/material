@@ -7,7 +7,7 @@
 /* =====================================================================
    SPIEL-LOGIK
    ===================================================================== */
-const VERSION = 'TK-1.1';                 // Version der Konsole (Sektoren haben eigene Versionen)
+const VERSION = 'TK-1.2';                 // Version der Konsole (Sektoren haben eigene Versionen)
 const BASE_TYPES = {mc:'Auswahl', tf:'Wahr oder falsch', order:'Reihenfolge', line:'Zeile finden', puzzle:'Puzzle', bug:'Fehler finden', text:'Erklären', abi:'Abituraufgabe'};
 const PAL = {o:'var(--o)', p:'var(--p)', l:'var(--l)', b:'var(--b)', t:'var(--t)', r:'var(--r)', y:'var(--y)', g:'var(--g)'};
 const PAL_KEYS = Object.keys(PAL);
@@ -237,6 +237,7 @@ function renderSide(){
   $('sArchiv').classList.toggle('off', busy);
   $('sScan').classList.toggle('off', busy);
   if($('sZert')) $('sZert').classList.toggle('off', busy);
+  if($('sOpt')) $('sOpt').classList.toggle('off', busy);
   $('sScanV').textContent = fmtNum(AST.s.energie);
 }
 
@@ -1178,7 +1179,6 @@ function showHome(openQ){
   const n = Object.keys(Konsole.sektoren).length;
   $('homeInfo').textContent = Konsole.quadranten.length + ' Quadranten · ' + n + ' Sektoren geladen. Wähle einen Quadranten (Fach) und dann einen Sektor.';
   if(window.Pakete) Pakete.startseite();
-  if($('btnExport')) $('btnExport').style.display = Konsole.export && Konsole.export.knopf === false ? 'none' : '';
   $('homeWarn').textContent = Konsole.fehler.length ? 'Hinweis: ' + Konsole.fehler.join(' · ') : '';
   $('titleTxt').textContent = 'Trainingskonsole';
   $('verTop').textContent = VERSION;
