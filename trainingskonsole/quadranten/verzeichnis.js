@@ -23,6 +23,9 @@ Konsole.verzeichnis({
   export: { knopf: true },
   // Zeitdruck: false schaltet Zeitlimit, Zeitbonus und Zeitstopp für alle ab (sonst wählbar unter Optionen → Spielweise).
   // zeitdruck: false,
+  // Kursmaterial: Knopf „Material“ zeigt die Materialsammlung im Stil der Konsole. Geht nur, wenn die Konsole auf demselben
+  // Server liegt wie das Material. start: Startseite relativ zur Konsole oder absolut, z. B. '/material/'. knopf: false blendet ihn aus.
+  material: { start: '../', knopf: true },
   // Fest eingebundene Quadranten-Pakete (.lkq.js, liegen im Ordner quadranten/). Pakete können auch per „Quadrant laden“ kommen.
   pakete: [
     // 'abitur-physik.lkq.js'

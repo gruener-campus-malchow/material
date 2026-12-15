@@ -7,7 +7,7 @@
 /* =====================================================================
    SPIEL-LOGIK
    ===================================================================== */
-const VERSION = 'TK-1.2';                 // Version der Konsole (Sektoren haben eigene Versionen)
+const VERSION = 'TK-1.3';                 // Version der Konsole (Sektoren haben eigene Versionen)
 const BASE_TYPES = {mc:'Auswahl', tf:'Wahr oder falsch', order:'Reihenfolge', line:'Zeile finden', puzzle:'Puzzle', bug:'Fehler finden', text:'Erklären', abi:'Abituraufgabe'};
 const PAL = {o:'var(--o)', p:'var(--p)', l:'var(--l)', b:'var(--b)', t:'var(--t)', r:'var(--r)', y:'var(--y)', g:'var(--g)'};
 const PAL_KEYS = Object.keys(PAL);
@@ -21,7 +21,7 @@ let S = null, POOL = [], LESSONS = [], CATS = {}, CATCOL = {}, COMP = {}, COMP_T
 const Konsole = {
   quadranten: [], sektoren: {}, fehler: [], _letzter: null, pakete: {}, paketDateien: [], rundeHooks: [],
   verzeichnis(v){ (v.quadranten || []).forEach(q => this.quadrant(q)); if(v.zertifikat) this.zertifikat = v.zertifikat; if(v.test) this.test = v.test;
-    if(v.pakete) v.pakete.forEach(p => { if(!this.paketDateien.includes(p)) this.paketDateien.push(p); }); if(v.fehler) this.fehlerMeldung = v.fehler; if(v.export) this.export = v.export; if(v.scorm) this.scorm = v.scorm; if(v.start) this.start = v.start; if(v.zeitdruck === false) this.zeitdruck = false; },
+    if(v.pakete) v.pakete.forEach(p => { if(!this.paketDateien.includes(p)) this.paketDateien.push(p); }); if(v.fehler) this.fehlerMeldung = v.fehler; if(v.export) this.export = v.export; if(v.scorm) this.scorm = v.scorm; if(v.start) this.start = v.start; if(v.zeitdruck === false) this.zeitdruck = false; if(v.material) this.material = Object.assign(this.material || {}, v.material); },
   /* Quadranten-Paket (pakete.js prüft und bereinigt es vorher; Konsole.paket aus .lkq.js-Dateien geht über Pakete.registrieren) */
   paket(p){ if(window.Pakete) window.Pakete.registrieren(p, 'datei'); else this.fehler.push('Ein Paket konnte nicht geladen werden (pakete.js fehlt).'); },
   quadrant(q){
@@ -238,6 +238,7 @@ function renderSide(){
   $('sScan').classList.toggle('off', busy);
   if($('sZert')) $('sZert').classList.toggle('off', busy);
   if($('sOpt')) $('sOpt').classList.toggle('off', busy);
+  if($('sMat')){ $('sMat').classList.toggle('off', busy); $('sMat').style.display = window.MAT && MAT.aus() ? 'none' : ''; }
   $('sScanV').textContent = fmtNum(AST.s.energie);
 }
 

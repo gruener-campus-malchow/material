@@ -384,6 +384,70 @@
   #loeschDlg ul{font-family:"Helvetica Neue",Arial,sans-serif;font-stretch:normal;color:#ddd;padding-left:20px}
   body.ohne-test #lesTest,body.ohne-fehler #btnMelden,body.ohne-fehler .melde,body.ohne-zeit .mitzeit,body:not(.ohne-zeit) .ohnezeit,body.ohne-zeit #jTime,body.ohne-export #optExport,body.ohne-auswertung #optAuswertung{display:none!important}
   a.pill{display:inline-block;text-decoration:none}
+  /* ---------- Kursmaterial (material.js, TK-1.3) ---------- */
+  .matnav{margin:6px 0 4px}
+  .matnav .sp{flex:1}
+  #matStatus{font-family:"Helvetica Neue",Arial,sans-serif;font-size:14px;color:var(--y);min-height:1em;margin:6px 0}
+  #matInhalt{max-width:900px;font-family:"Helvetica Neue",Arial,sans-serif;font-stretch:normal;color:var(--p);font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+  #matInhalt h1,#matInhalt h2,#matInhalt h3,#matInhalt h4{font-family:var(--font);font-stretch:condensed;font-weight:500;text-transform:uppercase;letter-spacing:2px;scroll-margin-top:12px}
+  #matInhalt h1{display:flex;align-items:center;gap:10px;color:#000;background:var(--o);font-size:22px;border-radius:0 22px 22px 0;padding:4px 18px;margin:28px 0 12px}
+  #matInhalt h1::before{content:"";flex:0 0 auto;width:14px;height:14px;border-radius:7px;background:#000}
+  #matInhalt h2{color:var(--l);font-size:20px;border-left:10px solid var(--l);padding-left:10px;margin:24px 0 8px}
+  #matInhalt h3{color:var(--t);font-size:17px;margin:18px 0 6px}
+  #matInhalt h4{color:var(--y);font-size:15px;margin:14px 0 4px}
+  #matInhalt p{margin:0 0 12px}
+  #matInhalt a{color:var(--t);text-decoration:none;border-bottom:1px dotted var(--t)}
+  #matInhalt a:hover{color:#fff;border-bottom-color:#fff}
+  #matInhalt a.mat-extern::after{content:" ↗";font-size:.8em;color:var(--b)}
+  #matInhalt a.mat-pdf::after{content:" PDF";font-family:var(--font);font-size:11px;letter-spacing:1px;color:#000;background:var(--y);border-radius:6px;padding:0 5px;margin-left:5px;vertical-align:2px;white-space:nowrap;display:inline-block;flex:0 0 auto;line-height:1.5}
+  #matInhalt ul,#matInhalt ol{padding-left:22px;margin:0 0 14px}
+  #matInhalt li{margin-bottom:5px}
+  #matInhalt ul{list-style:none}
+  #matInhalt ul > li{position:relative}
+  #matInhalt ul > li::before{content:"";position:absolute;left:-18px;top:.5em;width:10px;height:10px;border-radius:5px;background:var(--o)}
+  #matInhalt ul ul > li::before{background:var(--l);width:8px;height:8px}
+  #matInhalt ol li::marker{color:var(--o);font-family:var(--font)}
+  /* Linklisten (Übersichten) als LCARS-Knöpfe */
+  #matInhalt ul.matlinks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:8px;padding:0}
+  #matInhalt ul.matlinks > li{margin:0}
+  #matInhalt ul.matlinks > li::before{display:none}
+  #matInhalt ul.matlinks > li > a{display:flex;align-items:center;min-height:44px;background:#0c0c14;border:0;border-left:10px solid var(--l);border-radius:0 22px 22px 0;padding:6px 14px;font-family:var(--font);font-stretch:condensed;font-size:17px;letter-spacing:1px;text-transform:uppercase;color:var(--p)}
+  #matInhalt ul.matlinks > li:nth-child(4n+2) > a{border-left-color:var(--o)}
+  #matInhalt ul.matlinks > li:nth-child(4n+3) > a{border-left-color:var(--t)}
+  #matInhalt ul.matlinks > li:nth-child(4n+4) > a{border-left-color:var(--b)}
+  #matInhalt ul.matlinks > li > a:hover{background:#1a1424;color:#fff}
+  #matInhalt ul.matlinks > li > a.mat-extern{border-left-color:var(--y)}
+  /* Inhaltsverzeichnis der Seite */
+  #matInhalt #toc{border:3px solid var(--b);border-radius:0 26px 26px 0;padding:8px 16px 4px;margin:16px 0}
+  #matInhalt #toc::before{content:"Inhalt";display:block;font-family:var(--font);color:var(--b);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px}
+  #matInhalt #toc ul{margin-bottom:4px}
+  #matInhalt #toc > ul{columns:2 220px;column-gap:24px}
+  #matInhalt #toc > ul > li{break-inside:avoid}
+  #matInhalt blockquote{border:3px solid var(--l);border-radius:0 26px 26px 0;padding:10px 18px 2px;margin:16px 0}
+  #matInhalt code{font-family:var(--mono);font-size:.9em;color:#e8e2ff;background:#1b1830;padding:1px 5px;border-radius:4px}
+  #matInhalt pre{background:#0d0d18;border-left:8px solid var(--b);border-radius:0 14px 14px 0;padding:10px 14px;overflow-x:auto;margin:0 0 16px}
+  #matInhalt pre code{background:none;padding:0;font-size:14px;line-height:1.55}
+  #matInhalt .formel{display:block;font-family:var(--mono);color:var(--y);background:#151008;border-left:6px solid var(--y);border-radius:0 10px 10px 0;padding:6px 12px;margin:8px 0 12px;white-space:pre-wrap}
+  #matInhalt span.formel{display:inline-block;margin:2px 0;padding:1px 8px}
+  #matInhalt .katex{color:#fff;font-size:1.12em}
+  #matInhalt .katex-display{margin:10px 0 14px;padding:10px 14px;background:#151008;border-left:6px solid var(--y);border-radius:0 14px 14px 0;overflow-x:auto;overflow-y:hidden}
+  #matInhalt .katex-display > .katex{text-align:left}
+  #matInhalt h1 .katex,#matInhalt h2 .katex{color:inherit}
+  #matInhalt img{max-width:100%;height:auto;border-radius:0 0 0 24px;box-shadow:0 0 0 3px var(--l);margin:6px 0}
+  #matInhalt img.mat-white{background:#fff}
+  #matInhalt img.mat-round{border-radius:24px}
+  #matInhalt hr{border:0;height:var(--bar);margin:26px 0;background:linear-gradient(90deg,var(--o) 0 18%,transparent 18% calc(18% + 6px),var(--l) calc(18% + 6px) 70%,transparent 70% calc(70% + 6px),var(--b) calc(70% + 6px));border-radius:13px 0 0 13px}
+  #matInhalt table{border-collapse:separate;border-spacing:0 4px;margin:0 0 16px;min-width:100%;font-size:15px}
+  #matInhalt th{background:var(--b);color:#000;font-family:var(--font);font-stretch:condensed;font-weight:500;text-transform:uppercase;letter-spacing:1px;font-size:13px;padding:5px 10px;text-align:left}
+  #matInhalt th:first-child{border-radius:12px 0 0 12px}
+  #matInhalt th:last-child{border-radius:0 12px 12px 0}
+  #matInhalt td{background:#12121c;padding:6px 10px;vertical-align:top}
+  #matInhalt details{border-left:6px solid var(--t);padding:4px 12px;margin:0 0 12px;background:#0c1016;border-radius:0 12px 12px 0}
+  #matInhalt summary{cursor:pointer;color:var(--t);font-family:var(--font);letter-spacing:1px;text-transform:uppercase}
+  #matInhalt .merke p{margin:0 0 10px}
+  body.ohne-material #sMat,body.ohne-material #optMaterial{display:none!important}
+  @media (max-width:720px){ .matnav .sp{display:none} #matInhalt h1{font-size:18px} }
+
 
   /* ---------- Pakete, Abitur-Schnipsel, Operatoren, Fehler melden, Export (TK-1.1) ---------- */
   body.drop::after{content:"Paketdatei hier ablegen";position:fixed;inset:10px;border:4px dashed var(--t);border-radius:30px;display:flex;align-items:center;justify-content:center;font-size:34px;color:var(--t);background:rgba(0,0,0,.75);z-index:50;pointer-events:none;letter-spacing:2px;text-transform:uppercase}
@@ -463,6 +527,7 @@
     <div class="blk c4 btn" id="sScan" title="Asteroiden-Scan öffnen"><span>Scan-Energie</span><b id="sScanV">0</b></div>
     <div class="blk c1 btn" id="sZert" title="Lernzertifikat der letzten 24 Stunden"><span>Zertifikat</span><b id="sZertV">0 min</b></div>
     <div class="blk c3 btn" id="sOpt" title="Quadranten laden, Export für Moodle, Einstellungen, Daten löschen"><span>Optionen</span><b class="sm">Laden · Export</b></div>
+    <div class="blk c2 btn" id="sMat" title="Kursmaterial vom Server im Stil der Konsole lesen"><span>Material</span><b class="sm">Lesen</b></div>
     <div class="blk c5 grow btn" id="sSound" title="Ton an/aus"><span>Ton</span><b id="sSoundV">An</b></div>
   </aside>
 
@@ -678,6 +743,12 @@
         <div class="row"><a class="pill t" id="optAuswertungLink" href="auswertung.html" target="_blank" rel="noopener">Auswertungsseite öffnen</a></div>
       </div>
 
+      <div class="osek" id="optMaterial">
+        <h3>Kursmaterial</h3>
+        <p class="muted sm">Der Knopf <b>Material</b> zeigt die Seiten der Materialsammlung im Stil der Konsole. Das geht nur, wenn die Konsole auf demselben Server liegt wie das Material. Leer lassen für die Vorgabe aus <code>quadranten/verzeichnis.js</code>.</p>
+        <div class="ofeld"><label class="zl">Startseite des Materials<input id="optMatStart" maxlength="300" autocomplete="off" spellcheck="false"></label></div>
+      </div>
+
       <div class="osek">
         <h3>Fehlermeldungen</h3>
         <p class="muted sm">Wird beim Knopf „Fehler melden“ vorausgefüllt.</p>
@@ -715,6 +786,23 @@
       </div>
 
       <div class="row" style="margin-top:18px"><button class="pill l" id="optZurueck">Zurück</button></div>
+    </section>
+
+    <!-- Kursmaterial (material.js) -->
+    <section class="screen" id="scrMaterial">
+      <p class="kicker" id="matPfad">Kursmaterial</p>
+      <h1 id="matTitel">Kursmaterial</h1>
+      <div class="row matnav">
+        <button class="pill l" id="matZurueck" disabled>Zurück</button>
+        <button class="pill b" id="matHoch" disabled>Ordner hoch</button>
+        <button class="pill t" id="matStart" disabled>Übersicht</button>
+        <button class="mini" id="matNeu" title="Seite neu vom Server laden">Neu laden</button>
+        <button class="mini" id="matFenster" title="Diese Seite im normalen Browserfenster öffnen">Original</button>
+        <span class="sp"></span>
+        <button class="pill" id="matKonsole">Zur Konsole</button>
+      </div>
+      <p class="hinweis" id="matStatus" role="status"></p>
+      <div id="matInhalt"></div>
     </section>
 
     <!-- Zertifikat (zertifikat.js) -->
@@ -825,5 +913,6 @@
 <script src="zertifikat.js"></script>
 <script src="test.js"></script>
 <script src="optionen.js"></script>
+<script src="material.js"></script>
 </body>
 </html>

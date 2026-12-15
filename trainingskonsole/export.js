@@ -80,7 +80,7 @@ function paketeFuer(ids, K){
 }
 
 /* ---------------- SCORM 1.2 ---------------- */
-const KONSOLE_DATEIEN = ['index.html', 'konsole.js', 'operatoren.js', 'abitur.js', 'pakete.js', 'fehler.js', 'scorm.js', 'zertifikat.js', 'test.js', 'export.js', 'optionen.js'];
+const KONSOLE_DATEIEN = ['index.html', 'konsole.js', 'operatoren.js', 'abitur.js', 'pakete.js', 'fehler.js', 'scorm.js', 'zertifikat.js', 'test.js', 'export.js', 'optionen.js', 'material.js'];
 const xml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
 function manifest(id, titel, dateien, mastery){
   return '<?xml version="1.0" encoding="UTF-8"?>\n' +
@@ -105,7 +105,7 @@ function scorm(ids, K, konsole, opt){
   pakete.forEach((p, i) => dateien.push({ name: 'quadranten/' + pfade[i], data: '/* LernKonsole-Paket, erzeugt ' + new Date().toISOString().slice(0, 10) + ' */\nKonsole.paket(' + JSON.stringify(p) + ');\n' }));
   dateien.push({ name: 'quadranten/verzeichnis.js', data: '/* Verzeichnis für das SCORM-Paket */\nKonsole.verzeichnis(' + JSON.stringify({
     quadranten: [], pakete: pfade, start: ids.length === 1 ? ids[0] : undefined,
-    test: { knopf: false }, export: { knopf: false }, scorm: { mastery: opt.mastery != null ? +opt.mastery : 60, sektoren: ids },
+    test: { knopf: false }, export: { knopf: false }, material: { knopf: false }, scorm: { mastery: opt.mastery != null ? +opt.mastery : 60, sektoren: ids },
     fehler: { knopf: opt.fehlerKnopf !== false }, zertifikat: (K.zertifikat || { mail: '' })
   }, null, 2) + ');\n' });
   const id = 'lernkonsole-' + (ids.length === 1 ? ids[0] : 'sammlung-' + ids.length) + '-' + Date.now().toString(36);

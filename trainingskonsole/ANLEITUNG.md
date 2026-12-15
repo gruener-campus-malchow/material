@@ -280,3 +280,14 @@ Knopf **Optionen** am linken Rand, direkt unter „Zertifikat“. Die Seite bün
 - **Trainingssession löschen**: löscht alle Daten der Konsole in diesem Browser (localStorage/sessionStorage `tk_…` und alte `js07_…`, auf Wunsch auch die gespeicherten Pakete in IndexedDB). Sicherheitsabfrage: Dialog mit Aufzählung, Bestätigung durch Eintippen von LÖSCHEN. Andere Daten derselben Herkunft (z. B. andere lokale HTML-Seiten) bleiben unberührt. Danach startet die Konsole neu.
 
 Code: `optionen.js` (Bildschirm `#scrOptionen`, Dialog `#loeschDlg`).
+
+## Kursmaterial (TK-1.3)
+
+Der Knopf **Material** am linken Rand zeigt die Materialsammlung (z. B. `https://gcm.schule/material/`) im LCARS-Stil der Konsole. Die Konsole lädt jedes Mal die aktuelle Seite vom Server und folgt nur deren Links; es gibt keine Kopie und keinen Suchindex. Neue Dateien in der Sammlung erscheinen deshalb von selbst.
+
+- Links auf Materialseiten (.md) und Ordner öffnen in der Konsole. Knöpfe: Zurück, Ordner hoch, Übersicht, Neu laden, Original (Seite im normalen Browserfenster).
+- PDFs und fremde Seiten öffnen in einem neuen Tab, die Konsole bleibt offen.
+- Skripte und Stile der Originalseite werden entfernt; das Aussehen kommt nur aus dem CSS der Konsole (`#matInhalt` in index.html). Reine Linklisten erscheinen als LCARS-Knöpfe. Formeln werden mit KaTeX gesetzt (liegt lokal in `lib/katex/`, wird erst beim ersten Formelfund geladen): abgesetzt `$$ … $$` oder `\[ … \]`, im Text `$ … $` oder `\( … \)`. Fehlerhafte Formeln erscheinen rot als Quelltext. Ein einzelnes Dollarzeichen wie „5 $“ bleibt Text.
+- **Voraussetzung:** Die Konsole liegt auf demselben Server wie das Material, z. B. als Ordner `material/konsole/`. Per Doppelklick (file://) oder von einem anderen Server aus erlaubt der Browser das Lesen nicht; dann steht dort ein Hinweis.
+- Einstellung in `quadranten/verzeichnis.js`: `material: { start: '../', knopf: true }`. `start` ist die Startseite relativ zur Konsole oder absolut (`'/material/'`); Links werden nur innerhalb dieses Ordners in der Konsole geöffnet. `knopf: false` blendet den Knopf aus. In den Optionen lässt sich die Startseite je Browser ändern.
+- In SCORM-Paketen ist der Knopf ausgeblendet.
