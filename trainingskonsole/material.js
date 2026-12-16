@@ -1,51 +1,87 @@
 /* =====================================================================
    MATERIAL (TK-1.3)
    Knopf „Material“ am linken Rand (#sMat) öffnet die Seite #scrMaterial.
-   Dort wird das Kursmaterial vom Server gelesen und im LCARS-Stil der
-   Konsole gezeigt. Es gibt keinen Suchindex und keine Kopie: Die Konsole
-   lädt immer die aktuelle Seite und folgt nur ihren Links. Neue Dateien
-   in der Sammlung erscheinen dadurch von selbst.
+   Die Konsole liest Markdown-Archive direkt von GitHub (raw.githubusercontent.com
+   erlaubt das Lesen aus jeder Seite, auch per Doppelklick unter file://),
+   setzt sie selbst in HTML um und zeigt sie im LCARS-Stil.
+   Kein Suchindex, keine Kopie: Es wird immer die aktuelle Datei geladen und
+   nur den Links gefolgt. Neue Dateien in einem Archiv erscheinen von selbst.
 
-   Voraussetzung: Die Konsole liegt auf demselben Server wie das Material
-   (Browser erlauben das Lesen fremder Seiten sonst nicht). Unter file://
-   (Doppelklick) zeigt die Ansicht nur einen Hinweis.
-
-   Einstellung in quadranten/verzeichnis.js:
-     material: { start: '../', titel: 'Kursmaterial' }
-       start  – Startseite des Materials, relativ zur Konsole oder absolut
-                (z. B. '/material/2027/physik/lk12/'). Standard: '../'
-                (die Konsole liegt in einem Unterordner des Materials).
-       knopf  – false blendet den Knopf aus.
-   Die Startadresse lässt sich in den Optionen je Browser ändern
-   (localStorage tk_material_start).
+   Archive in quadranten/verzeichnis.js:
+     material: {
+       knopf: true,                       // false blendet den Knopf aus
+       archive: [{
+         id: 'gcm', titel: 'Material GCM',
+         repo: 'gruener-campus-malchow/material', zweig: 'main',
+         start: 'index.md',               // Startdatei im Repository
+         web: 'https://gcm.schule/material/'   // optional: dieselben Dateien im Netz
+       }]
+     }
+   Weitere Archive lassen sich in den Optionen je Browser eintragen
+   (localStorage tk_material_archive), z. B. mit einem GitHub-Link.
 
    Darstellung:
-     - Liefert der Server HTML (aus Markdown erzeugt), wird der Inhalt
-       übernommen, Skripte und eigene Stile werden entfernt, das LCARS-CSS
-       (#matInhalt in index.html) gestaltet ihn neu.
-     - Liefert er rohes Markdown, wird es hier einfach in HTML umgesetzt.
-     - Links auf .md-Dateien und Ordner im Materialbereich öffnen in der
-       Konsole, alles andere (PDF, fremde Seiten) in einem neuen Tab.
+     - Markdown mit marked (lib/marked), Formeln mit KaTeX (lib/katex),
+       beides lokal und erst bei Bedarf geladen.
+     - Formeln: $$ … $$, \[ … \] abgesetzt; $ … $, \( … \) im Text.
+     - *.slides.md sind Präsentationen: Folien getrennt durch ---, eine Folie
+       nach der anderen (Pfeiltasten, Vollbild) oder alle untereinander.
+     - [toc] wird zum Inhaltsverzeichnis.
+     - Links auf .md-Dateien und Ordner des Archivs (relativ, über die web-Adresse
+       oder github.com/…/blob/…) öffnen in der Konsole; Ordner → index.md, sonst README.md.
+       Alles andere (PDF, fremde Seiten) öffnet in einem neuen Tab.
      - Bild-Hinweise im Alt-Text wie ![!white !round](…) werden zu Klassen.
+     - HTML im Markdown wird bereinigt (keine Skripte, keine eigenen Stile).
    ===================================================================== */
 const MAT = {
-  KEY: 'tk_material_start',
-  verlauf: [],          // besuchte Adressen (für „Zurück“)
-  aktuell: null,
+  KEY: 'tk_material_archive',
+  RAW: 'https://raw.githubusercontent.com/',
+  STANDARD: [{ id: 'gcm', titel: 'Material GCM', repo: 'gruener-campus-malchow/material', zweig: 'main', start: 'index.md', web: 'https://gcm.schule/material/' }],
+  verlauf: [],          // besuchte Orte {a, p} für „Zurück“
+  ort: null,            // aktueller Ort: {a: Archiv-id, p: Pfad im Repository}
+  liste: false,         // Archivliste wird gezeigt
   zurueck: 'scrHome',
+  folie: 0, alleFolien: false,
 
+  /* ---------- Einstellungen und Archive ---------- */
   einstellung(){ return Konsole.material || {}; },
   aus(){ return this.einstellung().knopf === false; },
-  startAdresse(){
-    const eigen = (store(this.KEY) || '').trim();
-    const s = eigen || this.einstellung().start || '../';
-    try{ return new URL(s, location.href).href; }catch(e){ return null; }
+  eigene(){ const l = store(this.KEY); return Array.isArray(l) ? l.filter(a => a && a.repo) : []; },
+  archive(){
+    const fest = Array.isArray(this.einstellung().archive) ? this.einstellung().archive : this.STANDARD;
+    const alle = fest.map(a => Object.assign({ fest: true }, a)).concat(this.eigene());
+    alle.forEach((a, i) => { a.id = a.id || 'a' + i; a.zweig = a.zweig || 'main'; a.start = (a.start || 'index.md').replace(/^\/+/, ''); a.titel = a.titel || a.repo; if(a.web && !a.web.endsWith('/')) a.web += '/'; });
+    return alle;
   },
-  // Bereich, in dem Links in der Konsole geöffnet werden: der Ordner der Startseite
-  bereich(){ const s = this.startAdresse(); return s ? s.replace(/[^/]*$/, '') : ''; },
-  imBereich(url){ return url.origin === location.origin && url.href.startsWith(this.bereich()); },
-  istSeite(url){ const p = url.pathname; return /\/$/.test(p) || /\.(md|markdown|html?)$/i.test(p) || !/\.[a-z0-9]{1,5}$/i.test(p); },
+  archiv(id){ return this.archive().find(a => a.id === id); },
+  rohAdresse(a, p){ return this.RAW + a.repo + '/' + encodeURI(a.zweig) + '/' + p.split('/').map(encodeURIComponent).join('/'); },
+  originalAdresse(a, p){ return a.web ? a.web + p : 'https://github.com/' + a.repo + '/blob/' + a.zweig + '/' + p; },
 
+  // GitHub-Link oder „besitzer/repo“ → Archiv
+  ausLink(text){
+    text = (text || '').trim();
+    let m = text.match(/^https?:\/\/github\.com\/([^/\s]+)\/([^/\s#?]+)(?:\/(?:blob|tree)\/([^/\s]+)\/?(\S*))?/i);
+    if(!m) m = text.match(/^https?:\/\/raw\.githubusercontent\.com\/([^/\s]+)\/([^/\s]+)\/([^/\s]+)\/?(\S*)/i);
+    if(!m){ const k = text.match(/^([\w.-]+)\/([\w.-]+)$/); if(k) m = [text, k[1], k[2], '', '']; }
+    if(!m) return null;
+    const repo = m[1] + '/' + m[2].replace(/\.git$/, '');
+    let start = decodeURIComponent((m[4] || '').split('#')[0]);
+    if(!start || start.endsWith('/')) start += 'index.md';
+    return { id: 'e' + pruefsumme(repo + start), titel: repo, repo, zweig: m[3] || 'main', start };
+  },
+
+  /* ---------- Bibliotheken bei Bedarf laden ---------- */
+  geladen: {},
+  bibliothek(name){
+    if(window[name]) return Promise.resolve(true);
+    if(!this.geladen[name]) this.geladen[name] = (async () => {
+      if(name === 'katex' && !document.querySelector('link[data-katex]')){ const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'lib/katex/katex.min.css'; l.dataset.katex = '1'; document.head.appendChild(l); }
+      return (await ladeSkript('lib/' + name + '/' + name + '.min.js', true)) && !!window[name];
+    })();
+    return this.geladen[name];
+  },
+
+  /* ---------- Öffnen und Navigieren ---------- */
   oeffnen(){
     if($('sMat').classList.contains('off')) return;
     SND.tap();
@@ -53,302 +89,329 @@ const MAT = {
     const an = document.querySelector('.screen.on');
     if(an && an.id !== 'scrMaterial') this.zurueck = an.id;
     show('scrMaterial');
-    if(!this.aktuell) this.laden(this.startAdresse(), true);
+    if(!this.ort && !this.liste){ const l = this.archive(); if(l.length === 1) this.gehe({ a: l[0].id, p: l[0].start }); else this.uebersicht(); }
   },
-
   status(t){ $('matStatus').textContent = t || ''; },
-
-  async laden(adresse, neu){
-    const box = $('matInhalt');
-    if(!adresse){ box.innerHTML = '<p class="muted">Keine gültige Startadresse eingestellt (Optionen → Kursmaterial).</p>'; return; }
-    if(!location.protocol.startsWith('http')){
-      box.innerHTML = '<div class="merke warn"><h3>Nur auf dem Server</h3><p>Das Kursmaterial kann nur angezeigt werden, wenn die Konsole über den Webserver aufgerufen wird, auf dem auch das Material liegt (z. B. <code>https://gcm.schule/material/…/konsole/</code>). Per Doppelklick geöffnet darf der Browser fremde Seiten nicht lesen.</p>' +
-        '<p><a href="' + esc(this.einstellung().start && /^https?:/.test(this.einstellung().start) ? this.einstellung().start : 'https://gcm.schule/material/') + '" target="_blank" rel="noopener">Material im normalen Browserfenster öffnen</a></p></div>';
-      this.kopf('Kursmaterial', '');
-      return;
-    }
-    if(neu && this.aktuell && this.aktuell !== adresse) this.verlauf.push(this.aktuell);
-    this.aktuell = adresse;
-    this.status('Lade …');
-    let text, typ;
-    try{
-      const r = await fetch(adresse, { cache: 'no-cache', credentials: 'same-origin' });
-      if(!r.ok) throw new Error('Der Server meldet ' + r.status + '.');
-      typ = (r.headers.get('content-type') || '').toLowerCase();
-      text = await r.text();
-    }catch(e){
-      this.status('');
-      box.innerHTML = '<div class="merke warn"><h3>Seite nicht erreichbar</h3><p>' + esc(adresse) + '</p><p>' + esc(e.message || 'Netzwerkfehler') +
-        ' Liegt die Konsole auf einem anderen Server als das Material, lässt der Browser das Lesen nicht zu.</p></div>';
-      this.kopf('Kursmaterial', adresse);
-      $('matZurueck').disabled = !this.verlauf.length;
-      return;
-    }
-    const url = new URL(adresse);
-    const html = typ.includes('html') || /^\s*<(!doctype|html|head|body)/i.test(text);
-    const { titel, knoten } = html ? this.ausHtml(text, url) : this.ausMarkdown(text, url);
-    box.innerHTML = '';
-    box.appendChild(knoten);
-    await this.formeln(box);
-    this.kopf(titel, adresse);
-    this.status('');
+  knoepfe(){
+    const a = this.ort && this.archiv(this.ort.a);
     $('matZurueck').disabled = !this.verlauf.length;
-    $('matStart').disabled = adresse === this.startAdresse();
-    const hoch = this.hoch(url); $('matHoch').disabled = !hoch;
-    window.scrollTo({ top: 0 });
-    if(url.hash){ const z = box.querySelector('[id="' + CSS.escape(decodeURIComponent(url.hash.slice(1))) + '"]'); if(z) z.scrollIntoView(); }
+    $('matStart').disabled = !a || this.ort.p === a.start;
+    $('matHoch').disabled = !a || this.hoch(this.ort.p) === null;
+    $('matArchive').style.display = this.archive().length > 1 ? '' : 'none';
+    $('matFenster').disabled = !a; $('matNeu').disabled = !a;
+  },
+  merken(){ if(this.ort) this.verlauf.push({ a: this.ort.a, p: this.ort.p }); else if(this.liste) this.verlauf.push({ liste: true }); },
+
+  // Liste der Archive
+  uebersicht(neu){
+    if(neu) this.merken();
+    this.ort = null; this.liste = true;
+    $('matTitel').textContent = 'Materialarchive';
+    $('matPfad').textContent = 'Kursmaterial';
+    const l = this.archive();
+    $('matInhalt').innerHTML = l.length ? '<ul class="matlinks">' + l.map(a => '<li><a href="#" data-archiv="' + esc(a.id) + '">' + esc(a.titel) + '</a></li>').join('') + '</ul>' +
+      '<p class="muted sm">Weitere Archive lassen sich unter <b>Optionen → Kursmaterial</b> eintragen.</p>' : '<p class="muted">Kein Archiv eingetragen (Optionen → Kursmaterial).</p>';
+    this.status(''); this.knoepfe();
   },
 
-  kopf(titel, adresse){
-    $('matTitel').textContent = titel || 'Kursmaterial';
-    let pfad = '';
-    if(adresse){ try{ const u = new URL(adresse); pfad = decodeURIComponent(u.pathname); }catch(e){ pfad = adresse; } }
-    $('matPfad').textContent = pfad ? 'Kursmaterial · ' + pfad : 'Kursmaterial';
-  },
-
-  // übergeordneter Ordner, solange er im Materialbereich liegt
-  hoch(url){
-    const p = url.pathname.endsWith('/') ? url.pathname.replace(/[^/]+\/$/, '') : url.pathname.replace(/[^/]*$/, '');
-    const u = new URL(p, url.origin);
-    return u.href !== url.href && this.imBereich(u) ? u.href : null;
-  },
-
-  /* ---------- HTML vom Server übernehmen ---------- */
-  ausHtml(text, url){
-    const doc = new DOMParser().parseFromString(text, 'text/html');
-    const wurzel = doc.querySelector('main, article, .markdown-body, #content, .content') || doc.body;
-    const tpl = document.createElement('template');
-    tpl.innerHTML = wurzel ? wurzel.innerHTML : '';
-    // gcm.schule: <md-title> ist die Seitenüberschrift, .breadcrumbs der Pfad – beides zeigt die Konsole im eigenen Kopf
-    const mt = tpl.content.querySelector('md-title');
-    tpl.content.querySelectorAll('.breadcrumbs, a.anchor').forEach(e => e.remove());
-    // Titel: <md-title>, sonst die erste Hauptüberschrift (sie steht dann nur im Kopf), sonst der Dateiname
-    let titel = mt ? mt.textContent : '';
-    const h1 = !titel && tpl.content.querySelector('h1');
-    if(h1 && tpl.content.querySelectorAll('h1').length === 1){ titel = h1.textContent; h1.remove(); }
-    if(!titel) titel = (doc.title || '').replace(/\s+[–-]\s+[^–-]*$/, '').replace(/\.(slides\.)?md$/i, '').replace(/_/g, ' ');
-    if(mt) mt.remove();
-    return { titel: titel.trim(), knoten: this.bereinigen(tpl.content, url, true) };
-  },
-
-  /* ---------- rohes Markdown ---------- */
-  ausMarkdown(text, url){
-    let titel = '';
-    text = text.replace(/\r\n?/g, '\n');
-    const fm = text.match(/^---\n([\s\S]*?)\n---\n/);
-    if(fm){ const t = fm[1].match(/^title:\s*(.+)$/m); if(t) titel = t[1].replace(/^["']|["']$/g, '').replace(/\s+[–-]\s+.*$/, ''); text = text.slice(fm[0].length); }
-    const html = this.md(text);
-    const tpl = document.createElement('template'); tpl.innerHTML = html;
-    const h1s = tpl.content.querySelectorAll('h1');
-    if(h1s.length === 1){ titel = h1s[0].textContent; h1s[0].remove(); }
-    return { titel: (titel || decodeURIComponent(url.pathname.split('/').pop()).replace(/\.(slides\.)?md$/i, '').replace(/_/g, ' ')).trim(), knoten: this.bereinigen(tpl.content, url, true) };
-  },
-
-  // kleiner Markdown-Umsetzer: Überschriften, Absätze, Listen, Zitate, Code, Tabellen, Bilder, Links, Formeln bleiben als Text
-  md(src){
-    const zeilen = src.split('\n'), aus = [];
-    const inl = s => {
-      const code = [];
-      s = s.replace(/`([^`]+)`/g, (m, c) => { code.push(c); return '\u0000' + (code.length - 1) + '\u0000'; });
-      const mathe = [];   // Formeln vor *, _ usw. schützen
-      s = s.replace(/\$\$[\s\S]+?\$\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]|\$(?!\s)[^$\n]+?(?<!\s)\$/g, m => { mathe.push(m); return '\u0001' + (mathe.length - 1) + '\u0001'; });
-      s = esc(s);
-      s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;([^&]*)&quot;)?\)/g, (m, alt, src, t) => '<img alt="' + alt + '" src="' + src + '"' + (t ? ' title="' + t + '"' : '') + '>');
-      s = s.replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+&quot;[^&]*&quot;)?\)/g, '<a href="$2">$1</a>');
-      s = s.replace(/&lt;(https?:\/\/[^\s&]+)&gt;/g, '<a href="$1">$1</a>');
-      s = s.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/__([^_]+)__/g, '<b>$1</b>');
-      s = s.replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<i>$2</i>').replace(/(^|[\s(])_([^_\s][^_]*)_(?=[\s).,;:!?]|$)/g, '$1<i>$2</i>');
-      s = s.replace(/~~([^~]+)~~/g, '<s>$1</s>');
-      s = s.replace(/\u0001(\d+)\u0001/g, (m, i) => esc(mathe[+i]));
-      return s.replace(/\u0000(\d+)\u0000/g, (m, i) => '<code>' + esc(code[+i]) + '</code>');
-    };
-    let i = 0;
-    while(i < zeilen.length){
-      let z = zeilen[i];
-      if(/^\s*$/.test(z)){ i++; continue; }
-      let m;
-      if((m = z.match(/^(```|~~~)\s*(\S*)/))){
-        const zaun = m[1], buf = []; i++;
-        while(i < zeilen.length && !zeilen[i].startsWith(zaun)) buf.push(zeilen[i++]);
-        i++; aus.push('<pre><code>' + esc(buf.join('\n')) + '</code></pre>'); continue;
-      }
-      if(/^\s*\$\$/.test(z)){
-        const buf = [z]; if(!/\$\$.*\$\$/.test(z)){ i++; while(i < zeilen.length && !/\$\$/.test(zeilen[i])) buf.push(zeilen[i++]); if(i < zeilen.length) buf.push(zeilen[i]); }
-        i++; aus.push('<p>$$' + esc(buf.join('\n').replace(/\$\$/g, '').trim()) + '$$</p>'); continue;
-      }
-      if((m = z.match(/^(#{1,6})\s+(.*?)\s*#*\s*$/))){ const n = m[1].length; aus.push('<h' + n + '>' + inl(m[2]) + '</h' + n + '>'); i++; continue; }
-      if(/^\s*([-*_])(\s*\1){2,}\s*$/.test(z)){ aus.push('<hr>'); i++; continue; }
-      if(/^\s*>/.test(z)){
-        const buf = []; while(i < zeilen.length && /^\s*>/.test(zeilen[i])) buf.push(zeilen[i++].replace(/^\s*>\s?/, ''));
-        aus.push('<blockquote>' + this.md(buf.join('\n')) + '</blockquote>'); continue;
-      }
-      if(/^\s*\|.*\|\s*$/.test(z) && i + 1 < zeilen.length && /^\s*\|?\s*:?-{2,}/.test(zeilen[i + 1])){
-        const zelle = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
-        const kopf = zelle(z); i += 2; const reihen = [];
-        while(i < zeilen.length && /^\s*\|/.test(zeilen[i])) reihen.push(zelle(zeilen[i++]));
-        aus.push('<table><thead><tr>' + kopf.map(c => '<th>' + inl(c) + '</th>').join('') + '</tr></thead><tbody>' +
-          reihen.map(r => '<tr>' + r.map(c => '<td>' + inl(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table>'); continue;
-      }
-      if((m = z.match(/^(\s*)([-*+]|\d+[.)])\s+/))){
-        const geordnet = /\d/.test(m[2]), basis = m[1].length, punkte = [];
-        while(i < zeilen.length){
-          const l = zeilen[i], mm = l.match(/^(\s*)([-*+]|\d+[.)])\s+(.*)$/);
-          if(mm && mm[1].length <= basis + 1){ punkte.push([mm[3]]); i++; }
-          else if(punkte.length && /^\s+\S/.test(l)){ punkte[punkte.length - 1].push(l.replace(/^\s{1,4}/, '')); i++; }
-          else if(/^\s*$/.test(l) && i + 1 < zeilen.length && /^(\s*)([-*+]|\d+[.)])\s+|^\s{2,}\S/.test(zeilen[i + 1])){ i++; }
-          else break;
-        }
-        const tag = geordnet ? 'ol' : 'ul';
-        aus.push('<' + tag + '>' + punkte.map(p => {
-          const erste = p[0].replace(/^\[([ xX])\]\s+/, (mm, x) => (x === ' ' ? '☐ ' : '☑ '));
-          return '<li>' + inl(erste) + (p.length > 1 ? this.md(p.slice(1).join('\n')) : '') + '</li>';
-        }).join('') + '</' + tag + '>');
-        continue;
-      }
-      const buf = [];
-      while(i < zeilen.length && !/^\s*$/.test(zeilen[i]) && !/^(#{1,6}\s|```|~~~|\s*>|\s*([-*+]|\d+[.)])\s+|\s*\$\$)/.test(zeilen[i])) buf.push(zeilen[i++]);
-      if(!buf.length){ buf.push(zeilen[i++]); }
-      aus.push('<p>' + buf.map(inl).join('<br>') + '</p>');
+  async gehe(ort, neu){
+    const a = this.archiv(ort.a);
+    if(!a){ this.uebersicht(); return; }
+    if(neu !== false && (this.ort || this.liste) && !(this.ort && this.ort.a === ort.a && this.ort.p === ort.p)) this.merken();
+    this.liste = false;
+    const ich = this.ort = { a: a.id, p: ort.p, anker: ort.anker };
+    this.status('Lade …');
+    let p = ort.p, text = null, fehler = '';
+    const kandidaten = p === '' || p.endsWith('/') ? [p + 'index.md', p + 'README.md'] : /\.(md|markdown)$/i.test(p) ? [p] : [p + '/index.md', p + '/README.md', p];
+    for(const k of kandidaten){
+      try{
+        const r = await fetch(this.rohAdresse(a, k), { cache: 'no-cache' });
+        if(r.ok){ text = await r.text(); p = k; break; }
+        fehler = 'GitHub meldet ' + r.status + (r.status === 404 ? ' (Datei nicht gefunden)' : '') + '.';
+      }catch(e){ fehler = 'Keine Verbindung zu GitHub (raw.githubusercontent.com).'; }
     }
-    return aus.join('\n');
+    if(this.ort !== ich) return;   // inzwischen woanders hin geklickt
+    ich.p = p;
+    const box = $('matInhalt');
+    if(text == null){
+      this.status('');
+      box.innerHTML = '<div class="merke warn"><h3>Seite nicht erreichbar</h3><p>' + esc(a.repo + ' · ' + ort.p) + '</p><p>' + esc(fehler) + '</p></div>';
+      this.kopf(a, ort.p, 'Kursmaterial'); this.knoepfe(); return;
+    }
+    let titel = '', knoten;
+    try{ ({ titel, knoten } = await this.darstellen(text, a, p)); }
+    catch(e){ box.innerHTML = '<div class="merke warn"><h3>Darstellung fehlgeschlagen</h3><p>' + esc(e.message) + '</p></div>'; this.status(''); this.knoepfe(); return; }
+    if(this.ort !== ich) return;
+    box.innerHTML = ''; box.appendChild(knoten);
+    this.kopf(a, p, titel || p.split('/').pop().replace(/\.(slides\.)?md$/i, '').replace(/_/g, ' '));
+    this.status(''); this.knoepfe();
+    if(box.querySelector('.folien')){ this.folie = 0; this.folienZeigen(); }
+    window.scrollTo({ top: 0 });
+    if(ort.anker){ const z = this.ziel(ort.anker); if(z) z.scrollIntoView(); }
+  },
+  kopf(a, p, titel){
+    $('matTitel').textContent = titel;
+    $('matPfad').textContent = a.titel + ' · /' + p.replace(/(^|\/)(index|README)\.md$/i, '$1');
+  },
+  ziel(anker){
+    const box = $('matInhalt'); anker = decodeURIComponent(anker);
+    return box.querySelector('[id="' + CSS.escape(anker) + '"]') || box.querySelector('[id="' + CSS.escape(this.slug(anker)) + '"]');
+  },
+  hoch(p){
+    const ordner = p.replace(/[^/]*$/, '');                    // Ordner der Datei
+    if(!/(^|\/)(index|README)\.md$/i.test(p)) return ordner;    // Datei → Übersicht ihres Ordners
+    if(!ordner) return null;
+    return ordner.replace(/[^/]+\/$/, '');                     // Übersicht → übergeordneter Ordner
   },
 
-  /* ---------- Inhalt bereinigen und Links umbiegen ---------- */
-  VERBOTEN: 'script,style,link,meta,base,iframe,frame,object,embed,form,input,button,select,textarea,noscript,template',
-  bereinigen(frag, url, kopie){
+  /* ---------- Präsentation (*.slides.md) ---------- */
+  folienZeigen(){
+    const box = $('matInhalt'), wrap = box.querySelector('.folien'); if(!wrap) return;
+    const f = [...wrap.querySelectorAll('section.folie')], n = f.length;
+    this.folie = Math.max(0, Math.min(n - 1, this.folie));
+    wrap.classList.toggle('alle', this.alleFolien);
+    f.forEach((s, i) => s.classList.toggle('on', i === this.folie));
+    const nav = box.querySelector('.folnav');
+    nav.querySelector('.folpos').textContent = this.alleFolien ? n + ' Folien' : 'Folie ' + (this.folie + 1) + ' / ' + n;
+    nav.querySelector('[data-fol="-1"]').disabled = this.alleFolien || this.folie === 0;
+    nav.querySelector('[data-fol="1"]').disabled = this.alleFolien || this.folie === n - 1;
+    nav.querySelector('[data-fol="alle"]').textContent = this.alleFolien ? 'Präsentation' : 'Alle Folien';
+    nav.querySelector('[data-fol="voll"]').style.display = this.alleFolien ? 'none' : '';
+    const bar = nav.querySelector('.folbar i'); if(bar) bar.style.width = (n > 1 ? this.folie / (n - 1) * 100 : 100) + '%';
+  },
+  folieWeiter(d){ const wrap = $('matInhalt').querySelector('.folien'); if(!wrap || this.alleFolien) return; const alt = this.folie; this.folie += d; this.folienZeigen(); if(alt !== this.folie){ SND.tap(); if(!document.fullscreenElement) wrap.scrollIntoView({ block: 'nearest' }); } },
+
+  /* ---------- Link im Archiv auflösen: {a, p, anker, seite, hier} oder null ---------- */
+  aufloesen(href, a, p){
+    if(!href) return null;
+    if(href.startsWith('#')) return { a: a.id, p, anker: href.slice(1), hier: true };
+    let u; try{ u = new URL(href, 'https://archiv.invalid/' + p); }catch(e){ return null; }
+    const ohneAnker = u.href.split('#')[0];
+    let pfad = null, ziel = a;
+    if(u.host === 'archiv.invalid') pfad = decodeURIComponent(u.pathname.slice(1));
+    else for(const b of this.archive()){
+      if(b.web && (ohneAnker.startsWith(b.web) || ohneAnker === b.web.slice(0, -1))){ pfad = decodeURIComponent(ohneAnker.slice(b.web.length)); ziel = b; break; }
+      const gh = ohneAnker.match(/^https?:\/\/github\.com\/([^/]+\/[^/]+)\/(?:blob|tree)\/([^/]+)\/(.*)$/i);
+      if(gh && gh[1].toLowerCase() === b.repo.toLowerCase()){ pfad = decodeURIComponent(gh[3]); ziel = b; break; }
+    }
+    if(pfad === null) return null;
+    const anker = u.hash ? u.hash.slice(1) : '';
+    const name = pfad.split('/').pop();
+    const seite = pfad === '' || pfad.endsWith('/') || /\.(md|markdown)$/i.test(pfad) || !/\.[a-z0-9]{1,5}$/i.test(name);
+    return { a: ziel.id, p: pfad, anker, seite, hier: ziel.id === a.id && pfad === p };
+  },
+
+  /* ---------- Markdown → HTML ---------- */
+  slug(t){ return String(t).toLowerCase().trim().replace(/[^\p{L}\p{N}\s-]/gu, '').replace(/\s+/g, '-'); },
+  async darstellen(text, a, p){
+    text = text.replace(/\r\n?/g, '\n');
+    let fmTitel = '';
+    const fm = text.match(/^---\n([\s\S]*?)\n---\n/);
+    if(fm && /^\w[\w-]*:/m.test(fm[1])){ const t = fm[1].match(/^title:\s*(.+)$/m); if(t) fmTitel = t[1].replace(/^["']|["']$/g, ''); text = text.slice(fm[0].length); }
+    text = text.replace(/<!--[\s\S]*?-->/g, '');
+    const mitFormeln = /\$|\\\(|\\\[/.test(text);
+    const [okM, okK] = await Promise.all([this.bibliothek('marked'), mitFormeln ? this.bibliothek('katex') : Promise.resolve(false)]);
+    if(!okM) throw new Error('lib/marked/marked.min.js fehlt.');
+    const folien = /\.slides\.md$/i.test(p);
+    let inhalt;
+    if(folien){
+      const teile = this.folienTeilen(text);
+      inhalt = '<div class="folien">' + teile.map((t, i) => '<section class="folie"><span class="folnr">' + (i + 1) + '</span>' + this.markdown(t, okK) + '</section>').join('') + '</div>';
+    } else inhalt = this.markdown(text, okK);
+    const tpl = document.createElement('template');
+    tpl.innerHTML = inhalt;
+    const frag = tpl.content;
+    // Titel: einzige Hauptüberschrift ganz oben (steht dann nur im Kopf), sonst Front-Matter-Titel
+    let titel = fmTitel.replace(/\s+[–-]\s+[^–-]*$/, '');
+    const erstes = frag.firstElementChild;
+    if(!folien && erstes && erstes.tagName === 'H1'){ titel = erstes.textContent; erstes.remove(); }
+    else if(folien && !titel){ const h = frag.querySelector('h1,h2'); if(h) titel = h.textContent; }
+    // Überschriften-IDs und [toc]
+    const ids = {};
+    frag.querySelectorAll('h1,h2,h3,h4').forEach(h => { let s = this.slug(h.textContent) || 'abschnitt'; if(ids[s] != null){ ids[s]++; s += '-' + ids[s]; } else ids[s] = 0; h.id = s; });
+    frag.querySelectorAll('p').forEach(el => { if(/^\s*\[toc\]\s*$/i.test(el.textContent)) el.replaceWith(this.inhaltsverzeichnis(frag)); });
+    const knoten = this.bereinigen(frag, a, p);
+    if(folien){
+      const nav = document.createElement('div'); nav.className = 'folnav';
+      nav.innerHTML = '<button class="pill l" data-fol="-1">◀ Zurück</button><span class="folpos"></span><button class="pill" data-fol="1">Weiter ▶</button>' +
+        '<span class="sp"></span><button class="mini" data-fol="voll" title="Präsentation im Vollbild (Esc beendet)">Vollbild</button><button class="mini" data-fol="alle"></button>' +
+        '<div class="folbar"><i></i></div>';
+      knoten.querySelector('.folien').prepend(nav);
+    }
+    return { titel: titel.trim(), knoten };
+  },
+  folienTeilen(text){
+    const teile = [], zeilen = text.split('\n'); let buf = [], zaun = null;
+    for(const z of zeilen){
+      const f = z.match(/^\s*(```|~~~)/);
+      if(f) zaun = zaun === f[1] ? null : zaun || f[1];
+      if(!zaun && /^\s*-{3,}\s*$/.test(z)){ if(buf.join('').trim()) teile.push(buf.join('\n')); buf = []; continue; }
+      buf.push(z);
+    }
+    if(buf.join('').trim()) teile.push(buf.join('\n'));
+    return teile.length ? teile : [text];
+  },
+  inhaltsverzeichnis(frag){
+    const div = document.createElement('div'); div.id = 'toc';
+    const wurzel = document.createElement('ul'); let h1li = null, h1ul = null;
+    frag.querySelectorAll('h1,h2').forEach(h => {
+      const li = document.createElement('li'); const a = document.createElement('a'); a.href = '#' + h.id; a.textContent = h.textContent; li.appendChild(a);
+      if(h.tagName === 'H1'){ wurzel.appendChild(li); h1li = li; h1ul = null; }
+      else if(h1li){ if(!h1ul){ h1ul = document.createElement('ul'); h1li.appendChild(h1ul); } h1ul.appendChild(li); }
+      else wurzel.appendChild(li);
+    });
+    div.appendChild(wurzel); return div;
+  },
+  // marked mit Formel-Erweiterung: Formeln werden vor der Markdown-Umsetzung herausgenommen
+  markdown(md, katexDa){
+    this._katex = katexDa;
+    if(!this.parser){
+      const self = this;
+      const setzen = (tex, block) => {
+        tex = tex.trim();
+        if(!self._katex) return '<span class="formel' + (block ? ' block' : '') + '">' + esc(tex) + '</span>';
+        try{ return window.katex.renderToString(tex, { displayMode: block, throwOnError: false, strict: 'ignore', trust: false }); }
+        catch(e){ return '<span class="formel">' + esc(tex) + '</span>'; }
+      };
+      this.parser = new window.marked.Marked({ gfm: true, breaks: false });
+      this.parser.use({ extensions: [
+        { name: 'formelBlock', level: 'block',
+          start(src){ const m = src.match(/^ {0,3}(\$\$|\\\[)/m); return m ? m.index : undefined; },
+          tokenizer(src){ const m = src.match(/^ {0,3}\$\$([\s\S]+?)\$\$[ \t]*(?:\n|$)/) || src.match(/^ {0,3}\\\[([\s\S]+?)\\\][ \t]*(?:\n|$)/); if(m) return { type: 'formelBlock', raw: m[0], tex: m[1] }; },
+          renderer(t){ return setzen(t.tex, true) + '\n'; } },
+        { name: 'formelText', level: 'inline',
+          start(src){ const m = src.match(/\$|\\{1,2}\(|\\{1,2}\[/); return m ? m.index : undefined; },
+          tokenizer(src){
+            let m = src.match(/^\$\$([\s\S]+?)\$\$/) || src.match(/^\\\\\[([\s\S]+?)\\\\\]/) || src.match(/^\\\[([\s\S]+?)\\\]/);
+            if(m) return { type: 'formelText', raw: m[0], tex: m[1], block: true };
+            m = src.match(/^\\\\\(([\s\S]+?)\\\\\)/) || src.match(/^\\\(([\s\S]+?)\\\)/) || src.match(/^\$(?![\s$])((?:\\.|[^$\\\n])+?)(?<!\s)\$(?![\w$])/);
+            if(m) return { type: 'formelText', raw: m[0], tex: m[1], block: false };
+          },
+          renderer(t){ return setzen(t.tex, t.block); } }
+      ] });
+    }
+    return this.parser.parse(md);
+  },
+
+  /* ---------- Inhalt bereinigen, Bilder und Links anpassen ---------- */
+  VERBOTEN: 'script,style,link,meta,base,iframe,frame,object,embed,form,input:not([type=checkbox]),button,select,textarea,noscript,template',
+  bereinigen(frag, a, p){
     frag.querySelectorAll(this.VERBOTEN).forEach(e => e.remove());
     frag.querySelectorAll('*').forEach(e => {
-      [...e.attributes].forEach(a => {
-        const n = a.name.toLowerCase();
-        if((n === 'class' || n === 'style' || n.startsWith('aria-')) && e.closest('.katex, mjx-container, .MathJax')) return;   // vom Server gesetzte Formeln unverändert lassen
-        if(n === 'class' && e.tagName === 'IMG'){ const k = a.value.split(/\s+/).filter(Boolean); e.removeAttribute('class'); k.forEach(c => e.classList.add('mat-' + c.toLowerCase())); }
-        else if(n.startsWith('on') || n === 'style' || n === 'srcdoc' || n === 'srcset' || n === 'class' && !/^(math|katex|formel)/.test(a.value)) e.removeAttribute(a.name);
+      const inKatex = !!e.closest('.katex');
+      [...e.attributes].forEach(at => {
+        const n = at.name.toLowerCase();
+        if(inKatex && (n === 'class' || n === 'style' || n.startsWith('aria-'))) return;
+        if(n === 'class' && e.tagName === 'IMG'){ const k = at.value.split(/\s+/).filter(Boolean); e.removeAttribute('class'); k.forEach(c => e.classList.add('mat-' + c.toLowerCase())); }
+        else if(n.startsWith('on') || n === 'style' || n === 'srcdoc' || n === 'srcset' || n === 'class' && !/^(katex|formel|folie|folnr|folien)/.test(at.value)) e.removeAttribute(at.name);
       });
+      if(e.tagName === 'INPUT') e.setAttribute('disabled', '');
       if(e.tagName === 'IMG'){
         const s = e.getAttribute('src') || '';
-        let abs = null; try{ abs = new URL(s, url); }catch(x){}
+        let abs = null;
+        if(/^[a-z]+:/i.test(s)){ try{ abs = new URL(s); }catch(x){} }
+        else {
+          // Bilder aus dem Archiv: über die Webadresse, sonst über jsDelivr (GitHub liefert sie nicht als Bild aus)
+          const z = this.aufloesen(s, a, p);
+          if(z) abs = new URL(a.web ? a.web + z.p : 'https://cdn.jsdelivr.net/gh/' + a.repo + '@' + a.zweig + '/' + z.p);
+        }
         if(!abs || !/^(https?|data):$/.test(abs.protocol) || abs.protocol === 'data:' && !/^data:image\//i.test(s)) e.removeAttribute('src');
         else e.setAttribute('src', abs.href);
         e.setAttribute('loading', 'lazy');
-        // Hinweise im Alt-Text: ![!white !round Beschriftung](…)
-        const alt = e.getAttribute('alt') || '';
-        const flags = alt.match(/!([a-z-]+)/gi) || [];
+        const alt = e.getAttribute('alt') || '', flags = alt.match(/!([a-z-]+)/gi) || [];
         flags.forEach(f => e.classList.add('mat-' + f.slice(1).toLowerCase()));
         if(flags.length) e.setAttribute('alt', alt.replace(/!([a-z-]+)/gi, '').trim());
       }
       if(e.tagName === 'A'){
         const h = e.getAttribute('href');
         if(!h) return;
-        if(h.startsWith('#')){ e.dataset.anker = h.slice(1); return; }
-        let abs = null; try{ abs = new URL(h, url); }catch(x){}
-        if(!abs || !/^https?:$/.test(abs.protocol) && abs.protocol !== 'mailto:'){ e.removeAttribute('href'); return; }
-        // Sprungmarke auf derselben Seite (gcm.schule schreibt sie als volle Adresse)
-        if(abs.hash && abs.href.split('#')[0] === url.href.split('#')[0]){ e.dataset.anker = decodeURIComponent(abs.hash.slice(1)); e.setAttribute('href', abs.hash); return; }
-        e.setAttribute('href', abs.href);
-        if(abs.protocol.startsWith('http') && this.imBereich(abs) && this.istSeite(abs)){ e.dataset.mat = abs.href; e.classList.add('mat-intern'); }
-        else { e.setAttribute('target', '_blank'); e.setAttribute('rel', 'noopener'); e.classList.add('mat-extern'); if(/\.pdf$/i.test(abs.pathname)) e.classList.add('mat-pdf'); }
+        const z = this.aufloesen(h, a, p);
+        if(z && z.hier){ e.dataset.anker = z.anker || ''; e.setAttribute('href', '#' + (z.anker || '')); return; }
+        if(z && z.seite){ e.dataset.ziel = JSON.stringify({ a: z.a, p: z.p, anker: z.anker }); e.setAttribute('href', this.originalAdresse(this.archiv(z.a), z.p)); e.classList.add('mat-intern'); return; }
+        let abs = null;
+        if(z){ const b = this.archiv(z.a); abs = new URL(b.web ? b.web + z.p : 'https://github.com/' + b.repo + '/blob/' + b.zweig + '/' + z.p); }
+        else { try{ abs = new URL(h); }catch(x){} }
+        if(!abs || !/^(https?|mailto):$/.test(abs.protocol)){ e.removeAttribute('href'); return; }
+        e.setAttribute('href', abs.href); e.setAttribute('target', '_blank'); e.setAttribute('rel', 'noopener');
+        e.classList.add('mat-extern'); if(/\.pdf$/i.test(abs.pathname)) e.classList.add('mat-pdf');
       }
     });
-    // reine Linklisten (Übersichten wie „Leistungskurs Klasse 12“) als LCARS-Knöpfe zeigen
+    // reine Linklisten (Übersichten) als LCARS-Knöpfe
     frag.querySelectorAll('ul').forEach(ul => {
       if(ul.closest('#toc')) return;
       const li = [...ul.children];
       if(li.length && li.every(l => l.tagName === 'LI' && l.children.length === 1 && l.firstElementChild.tagName === 'A' && l.textContent.trim() === l.firstElementChild.textContent.trim())) ul.classList.add('matlinks');
     });
-    // Tabellen scrollbar machen
     frag.querySelectorAll('table').forEach(t => { const w = document.createElement('div'); w.className = 'scroll'; t.parentNode.insertBefore(w, t); w.appendChild(t); });
-    const div = document.createElement('div');
-    div.appendChild(kopie ? frag : frag.cloneNode(true));
-    return div;
+    const div = document.createElement('div'); div.appendChild(frag); return div;
   },
 
-  /* ---------- Formeln mit KaTeX setzen (lib/katex, lokal, wird erst bei Bedarf geladen) ----------
-     Erkannt werden $$ … $$ und \[ … \] (abgesetzt) sowie \( … \) und $ … $ (im Text).
-     Markdown-Umsetzer machen aus _ in Formeln oft <em>; das wird vor dem Setzen zurückgebaut. */
-  MATHE: /\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|(?<![\\$\w])\$(?![\s$])([^$\n]+?)(?<![\s\\])\$(?![\w$])/g,
-  katex: null,
-  async katexLaden(){
-    if(window.katex) return true;
-    if(this.katex) return this.katex;
-    this.katex = (async () => {
-      if(!document.querySelector('link[data-katex]')){ const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'lib/katex/katex.min.css'; l.dataset.katex = '1'; document.head.appendChild(l); }
-      return (await ladeSkript('lib/katex/katex.min.js', true)) && !!window.katex;
-    })();
-    return this.katex;
+  /* ---------- Optionen: Archive ---------- */
+  optionenZeichnen(){
+    const box = $('optMatListe'); if(!box) return;
+    const l = this.archive();
+    box.innerHTML = '<div class="pkliste">' + l.map(a => '<div class="pk"><b>' + esc(a.titel) + '</b> <span class="muted">' + esc(a.repo + ' · ' + a.zweig + ' · ' + a.start) + '</span>' +
+      (a.fest ? ' <span class="vstand">fest eingetragen</span>' : ' <button class="mini" data-matweg="' + esc(a.id) + '">Entfernen</button>') + '</div>').join('') + '</div>';
+    box.querySelectorAll('[data-matweg]').forEach(b => b.addEventListener('click', () => {
+      store(this.KEY, this.eigene().filter(a => a.id !== b.dataset.matweg));
+      this.ort = null; this.liste = false; this.verlauf = []; this.optionenZeichnen();
+    }));
   },
-  texAusHtml(html){
-    const t = document.createElement('template');
-    t.innerHTML = html.replace(/<\/?(em|i)>/gi, '_').replace(/<\/?(strong|b)>/gi, '__').replace(/<br\s*\/?>/gi, '\n');
-    return t.content.textContent;
-  },
-  async formeln(box){
-    if(box.querySelector('.katex')) this.katexLaden();   // vom Server schon gesetzte Formeln brauchen nur das CSS
-    const BLOCK = 'p,li,td,th,h1,h2,h3,h4,h5,dt,dd,figcaption,blockquote,div';
-    const kandidaten = [...box.querySelectorAll(BLOCK)].filter(e => !e.closest('pre,code,.katex') && /\$|\\\(|\\\[/.test(e.textContent) && !e.querySelector(BLOCK + ',ul,ol,table,pre'));
-    // Elemente mit Unterlisten: nur ihre eigenen Textknoten
-    const textknoten = [];
-    box.querySelectorAll('li,blockquote,div,td').forEach(e => { if(!kandidaten.includes(e) && !e.closest('pre,code,.katex')) e.childNodes.forEach(n => { if(n.nodeType === 3 && /\$|\\\(|\\\[/.test(n.nodeValue)) textknoten.push(n); }); });
-    if(!kandidaten.length && !textknoten.length) return;
-    this.MATHE.lastIndex = 0;
-    if(!kandidaten.some(e => { this.MATHE.lastIndex = 0; return this.MATHE.test(this.texAusHtml(e.innerHTML)); }) && !textknoten.some(n => { this.MATHE.lastIndex = 0; return this.MATHE.test(n.nodeValue); })) return;
-    const ok = await this.katexLaden();
-    const setzen = (tex, block) => {
-      if(!ok) return '<span class="formel' + (block ? '' : ' inl') + '">' + esc(tex.trim()) + '</span>';
-      try{ return window.katex.renderToString(tex.trim(), { displayMode: block, throwOnError: false, strict: 'ignore', trust: false, output: 'htmlAndMathml' }); }
-      catch(e){ return '<span class="formel">' + esc(tex.trim()) + '</span>'; }
-    };
-    // Formeln im HTML-Text finden; Tags innerhalb einer Formel werden entfernt
-    const ersetzen = html => {
-      const roh = html.replace(/<br\s*\/?>/gi, '\u0002');
-      let aus = '', pos = 0, m;
-      const re = /\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|(?<![\\$\w])\$(?![\s$])([^$\u0002]+?)(?<![\s\\])\$(?![\w$])/g;
-      while((m = re.exec(roh))){
-        const vorher = roh.slice(pos, m.index);
-        if((vorher.match(/</g) || []).length !== (vorher.match(/>/g) || []).length){ continue; }   // nicht mitten in einem Tag
-        aus += vorher;
-        const block = m[1] != null || m[2] != null;
-        const tex = this.texAusHtml((m[1] || m[2] || m[3] || m[4]).replace(/\u0002/g, '\n'));
-        aus += setzen(tex, block);
-        pos = re.lastIndex;
-      }
-      return (aus + roh.slice(pos)).replace(/\u0002/g, '<br>');
-    };
-    kandidaten.forEach(e => { const neu = ersetzen(e.innerHTML); if(neu !== e.innerHTML) e.innerHTML = neu; });
-    textknoten.forEach(n => {
-      if(!n.parentNode) return;
-      const neu = ersetzen(esc(n.nodeValue));
-      if(neu === esc(n.nodeValue)) return;
-      const t = document.createElement('template'); t.innerHTML = neu; n.parentNode.replaceChild(t.content, n);
-    });
+  async archivHinzufuegen(){
+    const feld = $('optMatNeu'), titel = $('optMatTitel');
+    const melde = t => { if(window.OPT && OPT.hinweis) OPT.hinweis(esc(t)); };
+    const a = this.ausLink(feld.value);
+    if(!a){ melde('Bitte einen GitHub-Link eingeben, z. B. https://github.com/besitzer/repo/blob/main/index.md'); return; }
+    if(titel.value.trim()) a.titel = titel.value.trim().slice(0, 60);
+    if(this.archive().some(b => b.repo.toLowerCase() === a.repo.toLowerCase() && b.start === a.start)){ melde('Dieses Archiv ist schon eingetragen.'); return; }
+    melde('Prüfe ' + a.repo + ' …');
+    try{ const r = await fetch(this.rohAdresse(a, a.start), { cache: 'no-cache' }); if(!r.ok) throw new Error(r.status); }
+    catch(e){ melde('Die Startdatei ' + a.start + ' wurde in ' + a.repo + ' (Zweig ' + a.zweig + ') nicht gefunden. Ist das Repository öffentlich?'); return; }
+    store(this.KEY, this.eigene().concat([a]));
+    feld.value = ''; titel.value = '';
+    this.ort = null; this.liste = false; this.verlauf = []; this.optionenZeichnen();
+    melde('Archiv „' + a.titel + '“ hinzugefügt.');
   },
 
   init(){
     if(!$('sMat')) return;
-    if(this.aus()) $('sMat').style.display = 'none';
     $('sMat').addEventListener('click', () => this.oeffnen());
     $('matInhalt').addEventListener('click', e => {
-      const a = e.target.closest('a'); if(!a) return;
-      if(a.dataset.mat){ e.preventDefault(); SND.tap(); this.laden(a.dataset.mat, true); }
-      else if(a.dataset.anker !== undefined){ e.preventDefault(); const z = $('matInhalt').querySelector('[id="' + CSS.escape(a.dataset.anker) + '"],[name="' + CSS.escape(a.dataset.anker) + '"]'); if(z) z.scrollIntoView({ behavior: 'smooth' }); }
+      const fb = e.target.closest('[data-fol]');
+      if(fb){
+        const w = fb.dataset.fol, wrap = $('matInhalt').querySelector('.folien');
+        if(w === 'alle'){ SND.tap(); this.alleFolien = !this.alleFolien; this.folienZeigen(); }
+        else if(w === 'voll'){ if(document.fullscreenElement) document.exitFullscreen(); else if(wrap && wrap.requestFullscreen) wrap.requestFullscreen().catch(() => {}); }
+        else this.folieWeiter(+w);
+        return;
+      }
+      const ar = e.target.closest('[data-archiv]');
+      if(ar){ e.preventDefault(); SND.tap(); const a = this.archiv(ar.dataset.archiv); if(a) this.gehe({ a: a.id, p: a.start }); return; }
+      const l = e.target.closest('a'); if(!l) return;
+      if(l.dataset.ziel){ if(e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); SND.tap(); this.gehe(JSON.parse(l.dataset.ziel)); }
+      else if(l.dataset.anker !== undefined){ e.preventDefault(); const z = this.ziel(l.dataset.anker); if(z) z.scrollIntoView({ behavior: 'smooth' }); }
     });
-    $('matZurueck').addEventListener('click', () => { if(!this.verlauf.length) return; SND.tap(); const z = this.verlauf.pop(); this.laden(z, false); });
-    $('matHoch').addEventListener('click', () => { if(!this.aktuell) return; const h = this.hoch(new URL(this.aktuell)); if(h){ SND.tap(); this.laden(h, true); } });
-    $('matStart').addEventListener('click', () => { SND.tap(); this.laden(this.startAdresse(), true); });
-    $('matNeu').addEventListener('click', () => { SND.tap(); this.laden(this.aktuell || this.startAdresse(), false); });
-    $('matFenster').addEventListener('click', () => { const a = this.aktuell || this.startAdresse(); if(a) window.open(a, '_blank', 'noopener'); });
+    document.addEventListener('keydown', e => {
+      if(!$('scrMaterial').classList.contains('on') || this.alleFolien || !$('matInhalt').querySelector('.folien')) return;
+      if(/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || ''))) return;
+      if(['ArrowRight', 'PageDown', ' '].includes(e.key)){ e.preventDefault(); this.folieWeiter(1); }
+      else if(['ArrowLeft', 'PageUp'].includes(e.key)){ e.preventDefault(); this.folieWeiter(-1); }
+      else if(e.key === 'Home'){ e.preventDefault(); this.folie = 0; this.folienZeigen(); }
+      else if(e.key === 'End'){ e.preventDefault(); this.folie = 1e9; this.folienZeigen(); }
+    });
+    $('matZurueck').addEventListener('click', () => {
+      if(!this.verlauf.length) return; SND.tap();
+      const z = this.verlauf.pop();
+      if(z.liste) this.uebersicht(); else this.gehe(z, false);
+    });
+    $('matHoch').addEventListener('click', () => { if(!this.ort) return; const h = this.hoch(this.ort.p); if(h !== null){ SND.tap(); this.gehe({ a: this.ort.a, p: h }); } });
+    $('matStart').addEventListener('click', () => { const a = this.ort && this.archiv(this.ort.a); if(a){ SND.tap(); this.gehe({ a: a.id, p: a.start }); } });
+    $('matArchive').addEventListener('click', () => { SND.tap(); this.uebersicht(true); });
+    $('matNeu').addEventListener('click', () => { if(this.ort){ SND.tap(); this.gehe(this.ort, false); } });
+    $('matFenster').addEventListener('click', () => { const a = this.ort && this.archiv(this.ort.a); if(a) window.open(this.originalAdresse(a, this.ort.p), '_blank', 'noopener'); });
     $('matKonsole').addEventListener('click', () => { SND.tap(); show(this.zurueck === 'scrMaterial' ? 'scrHome' : this.zurueck); });
-    // Optionen: eigene Startadresse
-    const f = $('optMatStart');
-    if(f){
-      f.value = store(this.KEY) || '';
-      f.placeholder = this.einstellung().start || '../';
-      f.addEventListener('change', () => {
-        const v = f.value.trim(); store(this.KEY, v);
-        this.aktuell = null; this.verlauf = [];
-        if(window.OPT && OPT.hinweis) OPT.hinweis(v ? 'Startadresse für das Kursmaterial gespeichert.' : 'Startadresse zurückgesetzt.');
-      });
-    }
-    if($('optMaterial') && this.aus()) $('optMaterial').style.display = 'none';
+    if($('optMatDazu')) $('optMatDazu').addEventListener('click', () => this.archivHinzufuegen());
+    if($('sOpt')) $('sOpt').addEventListener('click', () => this.optionenZeichnen());
   }
 };
 window.MAT = MAT;

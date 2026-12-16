@@ -23,9 +23,15 @@ Konsole.verzeichnis({
   export: { knopf: true },
   // Zeitdruck: false schaltet Zeitlimit, Zeitbonus und Zeitstopp für alle ab (sonst wählbar unter Optionen → Spielweise).
   // zeitdruck: false,
-  // Kursmaterial: Knopf „Material“ zeigt die Materialsammlung im Stil der Konsole. Geht nur, wenn die Konsole auf demselben
-  // Server liegt wie das Material. start: Startseite relativ zur Konsole oder absolut, z. B. '/material/'. knopf: false blendet ihn aus.
-  material: { start: '../', knopf: true },
+  // Kursmaterial: Knopf „Material“ zeigt Markdown-Archive von GitHub im Stil der Konsole (immer aktuell, auch per Doppelklick).
+  // repo: öffentliches GitHub-Repository, zweig, start: Startdatei, web: optional dieselben Dateien im Netz (für Links und Bilder).
+  // Weitere Archive lassen sich je Browser in den Optionen eintragen. knopf: false blendet den Knopf aus.
+  material: {
+    knopf: true,
+    archive: [
+      { id: 'gcm', titel: 'Material GCM', repo: 'gruener-campus-malchow/material', zweig: 'main', start: 'index.md', web: 'https://gcm.schule/material/' }
+    ]
+  },
   // Fest eingebundene Quadranten-Pakete (.lkq.js, liegen im Ordner quadranten/). Pakete können auch per „Quadrant laden“ kommen.
   pakete: [
     // 'abitur-physik.lkq.js'

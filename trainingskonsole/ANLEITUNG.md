@@ -1,7 +1,5 @@
 # Trainingskonsole – Anleitung
 
-
-
 Die Trainingskonsole ist ein Lernspiel, das nur aus HTML und JavaScript besteht. Die **Konsole** ist für alle Fächer gleich. Die Inhalte liegen als **Sektoren** in Ordnern, und jeder Ordner gehört zu einem Fach, einem **Quadranten**.
 
 ```
@@ -285,11 +283,14 @@ Code: `optionen.js` (Bildschirm `#scrOptionen`, Dialog `#loeschDlg`).
 
 ## Kursmaterial (TK-1.3)
 
-Der Knopf **Material** am linken Rand zeigt die Materialsammlung (z. B. `https://gcm.schule/material/`) im LCARS-Stil der Konsole. Die Konsole lädt jedes Mal die aktuelle Seite vom Server und folgt nur deren Links; es gibt keine Kopie und keinen Suchindex. Neue Dateien in der Sammlung erscheinen deshalb von selbst.
+Der Knopf **Material** am linken Rand zeigt Markdown-Archive von GitHub im LCARS-Stil der Konsole, z. B. das Repository `gruener-campus-malchow/material` (dieselben Dateien wie auf gcm.schule/material). Die Konsole lädt jedes Mal die aktuelle Datei und folgt nur deren Links; es gibt keine Kopie und keinen Suchindex. Neue Dateien erscheinen deshalb von selbst. Das funktioniert auch per Doppelklick (file://), weil GitHub das Lesen aus fremden Seiten erlaubt. Das Repository muss öffentlich sein.
 
-- Links auf Materialseiten (.md) und Ordner öffnen in der Konsole. Knöpfe: Zurück, Ordner hoch, Übersicht, Neu laden, Original (Seite im normalen Browserfenster).
+- Links auf .md-Dateien und Ordner öffnen in der Konsole (Ordner → `index.md`, sonst `README.md`), auch wenn sie als gcm.schule-Adresse oder github.com-Link geschrieben sind. Knöpfe: Zurück, Ordner hoch, Übersicht, Archive (bei mehreren), Neu laden, Original.
 - PDFs und fremde Seiten öffnen in einem neuen Tab, die Konsole bleibt offen.
-- Skripte und Stile der Originalseite werden entfernt; das Aussehen kommt nur aus dem CSS der Konsole (`#matInhalt` in index.html). Reine Linklisten erscheinen als LCARS-Knöpfe. Formeln werden mit KaTeX gesetzt (liegt lokal in `lib/katex/`, wird erst beim ersten Formelfund geladen): abgesetzt `$$ … $$` oder `\[ … \]`, im Text `$ … $` oder `\( … \)`. Fehlerhafte Formeln erscheinen rot als Quelltext. Ein einzelnes Dollarzeichen wie „5 $“ bleibt Text.
-- **Voraussetzung:** Die Konsole liegt auf demselben Server wie das Material, z. B. als Ordner `material/konsole/`. Per Doppelklick (file://) oder von einem anderen Server aus erlaubt der Browser das Lesen nicht; dann steht dort ein Hinweis.
-- Einstellung in `quadranten/verzeichnis.js`: `material: { start: '../', knopf: true }`. `start` ist die Startseite relativ zur Konsole oder absolut (`'/material/'`); Links werden nur innerhalb dieses Ordners in der Konsole geöffnet. `knopf: false` blendet den Knopf aus. In den Optionen lässt sich die Startseite je Browser ändern.
+- Markdown setzt die Konsole selbst um (marked, `lib/marked/`), Formeln mit KaTeX (`lib/katex/`); beides liegt lokal bei und wird erst bei Bedarf geladen. Formeln: `$$ … $$`, `\[ … \]` abgesetzt; `$ … $`, `\( … \)` im Text. Ein einzelnes „5 $“ bleibt Text, fehlerhafte Formeln erscheinen rot.
+- `*.slides.md` sind Präsentationen: Folien werden an `---` getrennt. Eine Folie nach der anderen (Knöpfe, Pfeiltasten, Bild auf/ab, Leertaste), Vollbild, oder „Alle Folien“ untereinander.
+- Bild-Hinweise im Alt-Text wie bei GCM Slides: `!white`, `!black`, `!round`, `!left`, `!right`, `!small`, `!large`, `!contain`, `!cover` (frei kombinierbar), z. B. `![Logo !right !white !round](…)`.
+- `[toc]` wird zum Inhaltsverzeichnis. HTML im Markdown wird bereinigt (keine Skripte, keine eigenen Stile); das Aussehen kommt nur aus dem CSS der Konsole (`#matInhalt` in index.html).
+- Archive fest eintragen in `quadranten/verzeichnis.js`: `material: { knopf: true, archive: [{ id, titel, repo, zweig, start, web }] }`. `web` (optional) ist dieselbe Sammlung im Netz; darüber werden Bilder aus dem Archiv geladen und gcm.schule-Links erkannt. `knopf: false` blendet den Knopf aus.
+- Eigene Archive je Browser: **Optionen → Kursmaterial**, GitHub-Link zur Startdatei einfügen (z. B. `https://github.com/besitzer/repo/blob/main/index.md`).
 - In SCORM-Paketen ist der Knopf ausgeblendet.
