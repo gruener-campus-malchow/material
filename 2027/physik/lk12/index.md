@@ -36,7 +36,7 @@ In diesem Dokument werden im Verlauf des Jahres diverse Materialien und Aufgaben
 - [Einstieg Magnetismus](06_Magnetfelder.md)
 - [Magnetische Flussdichte](07_Magentische_Flussdichte.slides.md)
 
-> [Papierrakten](./papierraketen/inde.md)
+> [Papierrakten](./papierraketen/index.md)
 
 <!---
 - [Keppler für Woche ab 23.9.24](03_Kepler.slides.md)
