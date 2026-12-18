@@ -39,7 +39,7 @@ In diesem Dokument werden im Verlauf des Jahres diverse Materialien und Aufgaben
 
 ## Fest für Vielfalt
 
-> [Papierrakten](./papierraketen/index.md)
+- [Papierrakten](./papierraketen/index.md)
 
 <!---
 - [Keppler für Woche ab 23.9.24](03_Kepler.slides.md)
